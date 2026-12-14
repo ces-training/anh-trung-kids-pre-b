@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre B · Web nhà và web lớp</title>
+<link rel="stylesheet" href="css/pre-b.css">
+<style>
+  .hub-head { display: flex; flex-direction: column; gap: 6px; }
+  .hub-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .hub-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--pb-line); background: var(--pb-panel); }
+  .hub-row.real { border-color: var(--pb-good); }
+  .hub-row.rv { background: var(--pb-grey-soft); }
+  .hub-id { font: 800 1.6rem var(--pb-head); text-align: center; line-height: 1; }
+  .hub-id small { display: block; font: 600 .7rem var(--pb-body); color: var(--pb-muted); margin-top: 4px; }
+  .hub-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .hub-title b { font: 700 1.1rem var(--pb-head); }
+  .hub-title span { font-size: .85rem; color: var(--pb-muted); }
+  .hub-tag { display: inline-block; font: 700 .72rem var(--pb-body); padding: 2px 8px; border-radius: 999px; background: var(--pb-grey-soft); color: var(--pb-muted); margin-left: 6px; vertical-align: middle; }
+  .hub-tag.real { background: #d8f0e0; color: #1d6b3c; }
+  .hub-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .hub-a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--pb-ink); background: var(--pb-panel); color: var(--pb-ink); font: 700 .95rem var(--pb-body); text-decoration: none; }
+  .hub-a.nha { background: #ffe9a8; } .hub-a.lop { background: #cfe9e4; }
+  .hub-a:hover, .hub-a:focus-visible { outline: 3px solid var(--pb-accent); outline-offset: 2px; }
+  .hub-note { margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, #f2b705 18%, var(--pb-panel)); border: 1px dashed #d9a400; font-size: .88rem; }
+  .hub-note ul { margin: 6px 0 0; padding-left: 20px; }
+  .hub-cols { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; padding: 0 14px; font: 700 .72rem var(--pb-body); color: var(--pb-muted); text-transform: uppercase; letter-spacing: .06em; }
+  @media (max-width: 640px) {
+    .hub-row { grid-template-columns: 52px minmax(0, 1fr); }
+    .hub-links { grid-column: 1 / -1; justify-content: stretch; }
+    .hub-a { flex: 1 1 0; justify-content: center; }
+    .hub-cols { display: none; }
+  }
+</style>
+</head>
+<body class="pb-body">
+<main class="pb-wrap">
+  <header class="hub-head">
+    <h1>Pre B · Web nhà và web lớp</h1>
+    <p class="pb-sub">Mười lăm tuần: tuần mở đầu, mười hai Unit và hai tuần ôn. Mỗi tuần có bốn ngày ở nhà (web nhà, 60 ngày) và hai buổi ở lớp (web lớp, 30 buổi).</p>
+  </header>
+
+  <div class="hub-note"><b>Bản dựng khung.</b> Unit 11 (Màu sắc) là bộ hoàn chỉnh; tuần mở đầu, Unit 1 và Unit 2 đã có tranh và giọng thật của đợt 1 (còn 18 câu ghép từ vẫn là giọng máy). Các tuần còn lại đang dùng tranh vẽ máy (ô chờ vẽ) và giọng máy; khi có tranh và giọng thật, cùng khung này sẽ được thay vào, không phải dựng lại.
+    <ul>
+      <li>Video YouTube mỗi ngày (bài hát, truyện, hội thoại) đã chọn từ danh sách đã tìm, chỉ nhúng; chưa nghe thử hết. Trong khung xem trước video không chạy, mở trên web thật mới chạy.</li>
+      <li>Từ nào chưa có giọng máy thì trình duyệt tự đọc bằng giọng của máy.</li>
+    </ul>
+  </div>
+
+  <div class="hub-cols" aria-hidden="true"><span>Tuần</span><span>Nội dung</span><span></span></div>
+  <ol class="hub-list" id="list"></ol>
+</main>
+<script>
+(function () {
+  var W = [
+    ['O', 'Tuần mở đầu', 0], ['U1', 'Chào cô, chào bạn', 0], ['U2', 'Tên và tuổi', 0], ['U3', 'Gia đình', 0], ['U4', 'Cơ thể', 0], ['U5', 'Cảm xúc', 0], ['U6', 'Trường lớp', 0],
+    ['R1', 'Ôn U1–U6', 1], ['U7', 'Ngôi nhà', 0], ['U8', 'Con vật', 0], ['U9', 'Ăn uống', 0], ['U10', 'Thời tiết', 0], ['U11', 'Màu sắc', 2], ['U12', 'Số 11–15 và đồ chơi', 0], ['R2', 'Kết khoá', 1]
+  ];
+  var ol = document.getElementById('list');
+  function a(cls, href, text) { var x = document.createElement('a'); x.className = 'hub-a ' + cls; x.href = href; x.textContent = text; return x; }
+  W.forEach(function (w, i) {
+    var id = w[0], d1 = 4 * i + 1, d2 = 4 * i + 4, s1 = 2 * i + 1, s2 = 2 * i + 2, real = w[2] === 2, review = w[2] === 1;
+    var li = document.createElement('li'); li.className = 'hub-row' + (real ? ' real' : '') + (review ? ' rv' : '');
+    var idb = document.createElement('div'); idb.className = 'hub-id'; idb.innerHTML = id + '<small>tuần ' + (i + 1) + '</small>';
+    var t = document.createElement('div'); t.className = 'hub-title';
+    var b = document.createElement('b'); b.textContent = w[1];
+    var tag = document.createElement('span'); tag.className = 'hub-tag' + (real ? ' real' : ''); tag.textContent = real ? 'bộ hoàn chỉnh' : (review ? 'tuần ôn' : 'bản dựng khung');
+    b.appendChild(tag);
+    var sp = document.createElement('span'); sp.textContent = 'Web nhà: ngày ' + d1 + '–' + d2 + ' · Web lớp: buổi ' + s1 + ' và ' + s2;
+    t.append(b, sp);
+    var ln = document.createElement('div'); ln.className = 'hub-links';
+    if (real) {
+      ln.append(a('nha', 'real/pre-b-u11-preview.html', '🏠 Web nhà'), a('lop', 'real/pre-b-u11-lop-preview.html', '🏫 Web lớp'));
+    } else {
+      ln.append(a('nha', 'nha.html?u=' + id, '🏠 Web nhà'), a('lop', 'lop.html?u=' + id + '&b=' + s1, '🏫 Web lớp'));
+    }
+    li.append(idb, t, ln); ol.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>
