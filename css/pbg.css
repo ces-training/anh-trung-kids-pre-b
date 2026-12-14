@@ -90,3 +90,27 @@ details.pbg-det > summary { cursor: pointer; font-size: .85rem; color: var(--pb-
 /* Lời giới thiệu bài của Cô Hươu (ngày 1 mỗi unit): chữ + nút nghe lại, nút ≥64 px */
 .pbg-gtb { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
 .pbg-gtb .pb-btn { min-width: 64px; min-height: 64px; }
+
+/* ===== 14/12: hình chính của trò to, lấp đầy khung chơi (cỡ theo màn hình và theo số ô) ===== */
+.pb-play { --gs: clamp(120px, min(23vw, 28vh), 250px); }
+.pbg-area { gap: clamp(14px, 3vw, 40px); }
+.pbg-area[data-n="2"] { --gs: clamp(120px, min(34vw, 36vh), 360px); }
+.pbg-area[data-n="3"] { --gs: clamp(110px, min(26vw, 35vh), 320px); }
+.pbg-area[data-n="4"] { --gs: clamp(100px, min(18vw, 34vh), 270px); }
+@media (max-width: 1000px) { .pbg-area[data-n="3"], .pbg-area[data-n="4"] { --gs: clamp(110px, min(34vw, 22vh), 280px); } }
+@media (max-width: 600px) { .pb-play { --gs: clamp(128px, 41vw, 190px); } .pbg-area[data-n] { --gs: clamp(104px, 34vw, 160px); } }
+@media (max-height: 520px) and (orientation: landscape) { .pb-play { --gs: clamp(84px, 26vh, 130px); } .pbg-area[data-n] { --gs: clamp(84px, min(24vh, 20vw), 140px); } }
+.pbg-opt { width: var(--gs); padding: calc(var(--gs) * .05); }
+.pbg-opt small { font-size: clamp(.95rem, calc(var(--gs) * .12), 1.5rem); }
+.pbg-opt.balloon { width: var(--gs); min-height: calc(var(--gs) * 1.24); padding: calc(var(--gs) * .07) calc(var(--gs) * .05) calc(var(--gs) * .12); }
+.pbg-opt.balloon .pb-act { width: 94%; }
+.pbg-opt.balloon .pb-act img { object-fit: contain; transform: scale(1.16); }
+.pbg-opt.balloon::after { height: calc(var(--gs) * .28); }
+.pbg-area.balloons { flex: 1; align-items: center; align-content: center; min-height: calc(var(--gs) * 1.5); padding-bottom: calc(var(--gs) * .3); }
+.pbg-card .pb-act { width: var(--gs); height: var(--gs); }
+.pbg-card.big .pb-act, .pbg-big .pb-act { width: min(76vw, 46vh, 400px); height: min(76vw, 46vh, 400px); }
+.pbg-card .word, .pbg-card.big .word { font-size: clamp(1.4rem, 3vw, 2.4rem); }
+.pbg-mgrid { width: min(100%, 66vh, 680px); }
+.pbg-bb { width: min(100%, 58vh, 560px); }
+.pbg-word { font-size: clamp(1.8rem, 4vw, 3rem); }
+.pb-slot { min-height: calc(var(--gs) * .34); }

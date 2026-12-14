@@ -8,10 +8,21 @@ Web tĩnh, mở thẳng từ `index.html`, không cần máy chủ. Hai web con 
 - `real/`: bộ Unit 11 hoàn chỉnh (hai trang đứng riêng: web nhà và web lớp); có liên kết sang Unit 10, Unit 12 và trang chủ
 - `nha.html`, `lop.html`: chỉ chuyển hướng sang `nha/` và `lop/` (giữ đường dẫn cũ đã in trên QR, kèm `?u=...`)
 - `media/pre-b/<unit>/`: tranh và giọng; O, U1, U2 đã có tranh và giọng thật (đợt 1), các tuần còn lại là bản máy tạm
+- `assets/ui/`: tranh trang trí cho ô lớn, nút và cảnh của web nhà. **Đây là tranh mượn của Little Seed / Seedling, đặt tạm cho đẹp**, sẽ thay bằng tranh Pre B khi có
+- `data/yt-all.js`: thư viện video bài hát và truyện (`PB_YT`) đã lọc khi dựng chương trình, hiện ở mục Thư viện của web nhà, kể cả video chưa dùng trong bài
+- Phòng đổi quà (web nhà, nút "Đổi quà"): `js/pbs-qua.js` và `css/pbs-qua.css` **sinh tự động**, không sửa tay; tranh ở `assets/qua/`, tiếng thú cưng ở `assets/thu-cung/`
 
 ## Tệp chính
 - `js/pb-weeks.js`: danh sách 15 tuần dùng chung
 - Web nhà: `js/pbs-shell.js` (khung), `css/pbs.css`; lõi bài học `js/pb-core.js`, `pb-day.js`, `pbg-games.js`, `pbg-day.js`, `pbg-load.js`; dữ liệu `data/<unit>.js`
 - Web lớp: `js/pbgl-buoi.js` (giáo án và màn chiếu), `js/pbl-shell.js` (khung Buổi trên lớp), `css/pre-b-lop.css`, `css/pbgl.css`, `css/pbl-ls.css`
+
+## Phòng đổi quà (web nhà)
+Chép từ kho `ces-training/anh-trung-kids-cuoc-thi-7-chang` (chỉ đọc) theo skill game-đổi-thưởng-học-sao: ví sao, thú cưng, quái vật, Rồng trùm, vườn, avatar. Con học để kiếm sao (mỗi ngày học xong +1, xem thêm video +1), rồi tiêu sao vào trò chơi; **sao đã kiếm không bao giờ bị trừ**.
+- Sinh lại bằng `python3 cong-cu/qua/build_qua.py` (bản chép nguyên của nguồn mẫu nằm ở `cong-cu/qua/nguon/`, lớp nối giao diện ở `cong-cu/qua/pbs-qua-shim.css`); không sửa thẳng `pbs-qua.js` và `pbs-qua.css`.
+- Một chặng duy nhất (`CHANG_SO = 1`): Rồng trùm mở sau 12 ngày học, một huy hiệu. Kho từ cho trò đố lấy từ O, U1, U2 (tuần có tranh thật).
+- Quà thật, Học bổng, Phiếu: ô hiện mờ "Sắp có", chờ cô duyệt bảng giá. Huy hiệu và Báo cáo cũng "Sắp có".
+- Nhân vật avatar và tranh quà là tranh dùng chung của CES, đặt tạm.
+- Đã kiểm bằng Chromium (Playwright) ở 4 cỡ màn hình: nhận nuôi, chạm, cho ăn, 3 trò chơi, album, vườn, trứng, luyện chiêu, Rồng trùm thắng và thua, avatar. Bài test không nằm trong kho.
 
 Đây là web của riêng khoá Pre B, tách khỏi Little Seed và Seedling (không sửa, không chép ngược).

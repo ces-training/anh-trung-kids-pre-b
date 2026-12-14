@@ -19,7 +19,7 @@
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
 
-  var S = { done: {}, weak: [], xt: { d: '', ids: [], total: 0 }, stack: [], cur: null, scr: null, root: null };
+  var S = { done: {}, weak: [], xt: { d: '', ids: [], total: 0 }, stack: [], cur: null, scr: null, root: null, lib: { kind: 'all', scope: 'this' } };
   var SCREENS = {};
   var COL = { thetu: '#E3262E', reader: '#7B5CD6', bb: '#2F6FD6', truyen: '#F28C00', hoidap: '#1FA5A0', am: '#3BB273', oxv: '#8A5CD6', game: '#E3262E', yt: '#D6428B', magic: '#7B5CD6', market: '#F28C00', interview: '#1FA5A0', show: '#E3262E', greet: '#3BB273', hi: '#3BB273', bye: '#8A94A0' };
   var EMO = { thetu: '🃏', reader: '📗', bb: '📖', truyen: '🎞️', hoidap: '💬', am: '🔤', oxv: '🔁', game: '🎮', yt: '🎵', magic: '✨', market: '🛒', interview: '🎤', show: '🌟', greet: '👋', hi: '👋', bye: '👋' };
@@ -27,7 +27,9 @@
 
   function days() { return Object.keys(U().days).filter(function (n) { return +n < 900; }).map(Number).sort(function (a, b) { return a - b; }); }
   function isDone(n) { return !!S.done[n]; }
-  function starCount() { return Object.keys(S.done).length + (S.xt.total || 0); }
+  /* sao đã kiếm = mỗi ngày xong 1 sao (cả 15 tuần) + sao xem thêm. Phòng đổi quà dùng đúng số này làm "đã kiếm", không bị trừ khi đổi. */
+  function dayCount() { var n = 0; WEEKS.forEach(function (w) { n += Object.keys(w.id === uid() ? S.done : lsGet('pb_done_' + w.id, {})).length; }); return n; }
+  function starCount() { return dayCount() + (S.xt.total || 0); }
   function nextDay() { var d = days().filter(function (n) { return !isDone(n); })[0]; return d || days()[0]; }
   function refreshStars() { var n = starCount(); [].forEach.call(document.querySelectorAll('[data-pbs-stars]'), function (b) { b.textContent = n; }); }
   function stepName(s) { return s.t === 'game' && U().games[s.game] ? U().games[s.game].name : (s.t === 'hi' ? 'Chào' : s.t === 'bye' ? 'Tạm biệt' : PB.stepName(s)); }
@@ -75,16 +77,35 @@
     var r = u.reader && u.reader.frames && u.reader.frames[0]; if (r && r.img) return r.img;
     var w = (u.words || []).filter(function (x) { return x.act; })[0]; return w ? w.act : null;
   }
-  function picCover(u) { var p = coverPath(u || U()); return p ? picImg(p) : picEmo((wk(uid()) || {}).emo || '⭐'); }
+  /* Tranh minh hoạ của khung (kho tranh CES). Tuần có hình thật dùng hình của tuần; tuần còn hình máy tạm KHÔNG đưa hình máy vào ô,
+     dùng tranh minh hoạ theo loại bước để ô luôn đẹp và đầy hình. */
+  var UI = R + 'assets/ui/';
+  function picArt(name, o) {
+    o = o || {};
+    var box = el('div', 'ht-img art' + (o.fit === 'contain' ? ' contain' : '')); if (o.bg) box.style.background = o.bg;
+    var i = el('img'); i.alt = ''; i.loading = 'lazy'; i.src = UI + name + '.webp'; if (o.pos) i.style.objectPosition = o.pos;
+    box.appendChild(i); return box;
+  }
+  function picScene() {
+    var box = el('div', 'ht-img scene');
+    box.innerHTML = '<img class="bg" alt="" src="' + UI + 'ls_park.webp"><img class="mascot" alt="" src="' + R + 'assets/huou.webp">';
+    return box;
+  }
+  var STEP_ART = { thetu: 'cx_o_cards', reader: 'cx_o_story', bb: 'ls_o_truyen_v3', truyen: 'ls_o_truyen_v1', hoidap: 'cx_o_quiz', am: 'cx_o_words', oxv: 'cx_o_sort', yt: 'cx_o_speak',
+    magic: 'ls_o_nhin_chu', market: 'ls_o_anh_trung', interview: 'ls_o_noi_theo', show: 'ls_man_khen', greet: 'ls_o_truyen_v1', hi: 'ls_o_truyen_v1', bye: 'ls_o_xem' };
+  var GAME_ART = { g1: 'ls_o_cham_hinh', g2: 'cx_o_match', g3: 'ls_o_noi_theo', g5: 'cx_o_sort', g6: 'ls_o_do_con' };
+  function realArt() { var w = wk(uid()); return !!(w && w.art); }
+  function picCover(u) { var p = realArt() && coverPath(u || U()); return p ? picImg(p) : picScene(); }
   function firstAct() { var w = (U().words || []).filter(function (x) { return x.act; })[0]; return w ? w.act : null; }
   function tilePic(s) {
     var u = U(), p;
-    if (s.t === 'thetu') { p = firstAct(); return p ? picImg(p) : picEmo('🃏'); }
-    if (s.t === 'reader') { p = s.frames && s.frames[0] && s.frames[0].img; return p ? picImg(p) : picEmo('📗'); }
-    if (s.t === 'bb') { p = (s.pages && s.pages[0] && s.pages[0].img) || (u.bigbook && u.bigbook.pages && u.bigbook.pages[0] && u.bigbook.pages[0].img); return p ? picImg(p) : picEmo('📖'); }
-    if (s.t === 'game' && u.games[s.game]) return picEmo(u.games[s.game].chips[0][0]);
-    if (s.t === 'am') return picEmo('p', 'letter');
-    return picEmo(EMO[s.t] || '⭐');
+    if (realArt()) {
+      if (s.t === 'reader') { p = s.frames && s.frames[0] && s.frames[0].img; if (p) return picImg(p); }
+      if (s.t === 'bb') { p = (s.pages && s.pages[0] && s.pages[0].img) || (u.bigbook && u.bigbook.pages && u.bigbook.pages[0] && u.bigbook.pages[0].img); if (p) return picImg(p); }
+    }
+    if (s.t === 'game') return picArt(GAME_ART[s.game] || 'cx_o_match');
+    if (s.t === 'yt') return picArt(s.video && s.video.kind && s.video.kind !== 'song' ? 'cx_o_video' : 'cx_o_speak');
+    return picArt(STEP_ART[s.t] || 'cx_o_cards');
   }
 
   /* ---- chuyển màn bằng ngăn xếp ---- */
@@ -100,6 +121,7 @@
   }
   function render() {
     PB.newRun();
+    if (window.PBQ && PBQ.leave) PBQ.leave();
     var scr = S.scr; scr.innerHTML = ''; scr.className = 'screen';
     var lesson = S.cur.name === 'play' || S.cur.name === 'playgame';
     document.body.classList.toggle('pbs-lesson', lesson);
@@ -161,13 +183,13 @@
     h2.appendChild(top);
     var g = el('div', 'h2-grid v2');
     g.appendChild(tile({ cls: 'big a', tc: '#E3262E', pic: picCover(u), label: 'Hôm nay · Ngày ' + nd, small: isDone(nd) ? 'Chơi lại' : '▶ Chạm để học', badge: isDone(nd) ? '✓' : '', state: isDone(nd) ? 'done' : 'now', onclick: function () { go('day', nd); } }));
-    g.appendChild(tile({ cls: 'big b', tc: '#3BB273', pic: miniMap(), label: 'Bản đồ học', small: days().filter(isDone).length + '/' + days().length + ' ngày · ' + esc(u.unit), onclick: function () { go('map'); } }));
-    g.appendChild(tile({ tc: '#7B5CD6', pic: picEmo('🗃️'), label: 'Hộp ôn', small: S.weak.length ? S.weak.length + ' từ cần ôn' : 'Từ của tuần', badge: S.weak.length ? '🔁' : '', onclick: function () { go('box'); } }));
-    g.appendChild(tile({ tc: '#F28C00', pic: picEmo('🎁'), label: 'Phòng đổi quà', small: 'Sắp có', cls: 'lock', soon: true }));
-    g.appendChild(tile({ tc: '#2F6FD6', pic: picEmo('📚'), label: 'Thư viện', small: 'Sách · Truyện · Game', onclick: function () { go('lib'); } }));
-    g.appendChild(tile({ tc: '#1FA5A0', pic: picEmo('🗓️'), label: 'Các tuần', small: '15 tuần', onclick: function () { go('weeks'); } }));
-    g.appendChild(tile({ tc: '#D6428B', pic: picEmo('🏅'), label: 'Huy hiệu', small: 'Sắp có', cls: 'lock', soon: true }));
-    g.appendChild(tile({ tc: '#8A94A0', pic: picEmo('📊'), label: 'Báo cáo', small: 'Sắp có', cls: 'lock', soon: true }));
+    g.appendChild(tile({ cls: 'big b', tc: '#3BB273', pic: picArt('the_gioi_seed'), label: 'Bản đồ học', small: days().filter(isDone).length + '/' + days().length + ' ngày · ' + esc(u.unit), onclick: function () { go('map'); } }));
+    g.appendChild(tile({ tc: '#7B5CD6', pic: picArt('ls_album'), label: 'Hộp ôn', small: S.weak.length ? S.weak.length + ' từ cần ôn' : 'Từ của tuần', badge: S.weak.length ? '🔁' : '', onclick: function () { go('box'); } }));
+    g.appendChild(tile({ tc: '#F28C00', pic: picArt('gift_rubik', { fit: 'contain', bg: '#FFE9C7' }), label: 'Phòng đổi quà', small: '⭐ ' + starCount() + ' sao', onclick: function () { go('shop'); } }));
+    g.appendChild(tile({ tc: '#2F6FD6', pic: picArt('ls_o_truyen_v3'), label: 'Thư viện', small: 'Sách · Truyện · Video', onclick: function () { go('lib'); } }));
+    g.appendChild(tile({ tc: '#1FA5A0', pic: picArt('ban_do_seed_1'), label: 'Các tuần', small: '15 tuần', onclick: function () { go('weeks'); } }));
+    g.appendChild(tile({ tc: '#D6428B', pic: picArt('ls_stickers', { bg: '#fff' }), label: 'Huy hiệu', small: 'Sắp có', cls: 'lock', soon: true }));
+    g.appendChild(tile({ tc: '#8A94A0', pic: picArt('gift_so_tay', { fit: 'contain', bg: '#FFE4EC' }), label: 'Báo cáo', small: 'Sắp có', cls: 'lock', soon: true }));
     h2.appendChild(g); wrap.appendChild(h2); wrap.appendChild(vinhDanh()); scr.appendChild(wrap);
   };
 
@@ -246,7 +268,7 @@
     var ml = el('div', 'maplist');
     nodes.forEach(function (nd4) {
       if (nd4.k === 'day') ml.appendChild(tile({ tc: isDone(nd4.n) ? '#3BB273' : '#2F6FD6', pic: picCover(u), label: 'Ngày ' + nd4.n, small: isDone(nd4.n) ? 'Chơi lại' : (nd4.n === nd ? '▶ Hôm nay' : u.days[nd4.n].tag), state: isDone(nd4.n) ? 'done' : (nd4.n === nd ? 'now' : ''), badge: isDone(nd4.n) ? '✓' : '', onclick: function () { go('day', nd4.n); } }));
-      else ml.appendChild(tile({ tc: '#7B5CD6', pic: picEmo('👩‍🏫'), label: 'Buổi ' + nd4.n + ' với cô', small: 'Học ở lớp', onclick: function () { go('session', nd4.n); } }));
+      else ml.appendChild(tile({ tc: '#7B5CD6', pic: picScene(), label: 'Buổi ' + nd4.n + ' với cô', small: 'Học ở lớp', onclick: function () { go('session', nd4.n); } }));
     });
     scr.appendChild(ml);
     var path = wd.querySelector('#pbs-road'), L = path.getTotalLength ? path.getTotalLength() : 0;
@@ -261,7 +283,7 @@
     var u = U(), s = (u.lop.sessions || {})[n] || {};
     scr.classList.add('sessscr');
     var card = el('div', 'dy-card ses');
-    var spic = picCover(u); spic.className = 'dy-pic'; card.appendChild(spic);
+    var spic = picCover(u); spic.classList.add('dy-pic'); card.appendChild(spic);
     var body = el('div', 'dy-body');
     body.append(pill('Buổi học với cô · ' + (s.tag || '') + ' · Buổi ' + n + '/30'), el('h2', null, 'Buổi ' + esc(n) + ' · ' + esc(u.unit) + ' ' + esc(u.topic)));
     body.appendChild(el('p', 'ls-goal', 'Buổi này con học cùng cô và các bạn ở lớp. Ở nhà, ba mẹ ôn cùng con 1–2 phút theo gợi ý bên dưới.'));
@@ -284,7 +306,7 @@
     var u = U(), d = u.days[n], w = wk(uid()); scr.classList.add('dayscr');
     var steps = d.steps || [], done = isDone(n), total = steps.length;
     var card = el('div', 'dy-card');
-    var pic = picCover(u); pic.className = 'dy-pic'; card.appendChild(pic);
+    var pic = picCover(u); pic.classList.add('dy-pic'); card.appendChild(pic);
     var body = el('div', 'dy-body');
     body.appendChild(pill('Tuần ' + w.no + ' · ' + u.unit + ' ' + u.topic + ' · Ngày web ' + n + '/60'));
     body.appendChild(el('h2', null, esc(u.topic) + ' · Ngày ' + n));
@@ -299,7 +321,7 @@
       tiles.appendChild(tile({ tc: COL[s.t] || '#2F6FD6', pic: tilePic(s), label: 'Bước ' + (i + 1) + ' · ' + stepName(s), small: stepSmall(s), state: done ? 'done' : (i === 0 ? 'now' : ''), badge: done ? '✓' : '', onclick: function () { playDay(n, i + 1); } }));
     });
     var pad = (4 - (steps.length % 4)) % 4;
-    for (var k = 0; k < pad; k++) tiles.appendChild(tile({ tc: '#8A94A0', pic: picEmo('🏁'), label: 'Xong ngày ' + n, cls: 'lock', state: 'lock' }));
+    for (var k = 0; k < pad; k++) tiles.appendChild(tile({ tc: '#8A94A0', pic: picArt('ls_man_khen'), label: 'Xong ngày ' + n, small: 'Con giỏi lắm!', cls: 'lock', state: 'lock' }));
     scr.append(card, tiles);
   };
 
@@ -379,16 +401,12 @@
     scr.appendChild(el('p', 'scr-fine', S.weak.length ? 'Bố mẹ: máy chưa nghe thấy bé nói ở: ' + esc(S.weak.join(' · ')) + '. Cho bé chơi lại các từ này nhé.' : 'Bố mẹ: chưa có từ nào cần ôn. Từ máy chưa nghe thấy bé nói sẽ được gom vào đây.'));
   };
 
-  /* ================= Đổi quà (chỉ có khung) ================= */
+  /* ================= Phòng đổi quà (mã mẫu của CES: ví sao, thú cưng, quái vật, avatar, vườn; js/pbs-qua.js) ================= */
   SCREENS.shop = function (scr) {
     scr.classList.add('shopscr');
-    head(scr, '🎁', 'Đổi quà', '#F28C00');
-    var g = el('div', 'bx-grid shop');
-    [['🐣', 'Thú cưng'], ['🌱', 'Vườn'], ['🎁', 'Quà thật']].forEach(function (x) {
-      g.appendChild(tile({ cls: 'lock', soon: true, tc: '#F28C00', pic: picEmo(x[0]), label: x[1], small: '🔒 Sắp có' }));
-    });
-    scr.appendChild(g);
-    scr.appendChild(el('p', 'scr-fine', 'Bố mẹ: đây mới là cái khung. Bản thật dùng Phòng đổi quà của chương trình (ví sao, thú cưng, vườn, quà thật). Sao hiện có: mỗi ngày web xong được 1 sao (cách tính tạm).'));
+    var host = el('div', 'pbq-host'); scr.appendChild(host);
+    if (window.PBQ) { PBQ.mount(host); return; }
+    host.appendChild(el('p', 'scr-fine', 'Chưa nạp được Phòng đổi quà. Con thử tải lại trang nhé.'));
   };
 
   /* ================= Thư viện ================= */
@@ -397,15 +415,38 @@
     days().forEach(function (n) { (u.days[n].steps || []).forEach(function (s) { if (!st && s.t === 'truyen') st = s; }); });
     return st;
   }
+  var VK = [['all', 'Tất cả'], ['song', '🎵 Bài hát'], ['story', '📖 Truyện'], ['dialogue', '💬 Hội thoại']];
   SCREENS.lib = function (scr) {
     var u = U(); scr.classList.add('libscr');
     head(scr, '📚', 'Thư viện', '#1FA5A0', u.unit + ' ' + u.topic);
-    var g = el('div', 'lib-grid'), hasBB = u.bigbook && u.bigbook.pages && u.bigbook.pages.length, hasRD = u.reader && u.reader.frames && u.reader.frames.length, sst = storyStep();
-    g.appendChild(tile({ tc: '#2F6FD6', pic: hasBB ? picImg(u.bigbook.pages[0].img) : picEmo('📖'), label: 'Big book', small: hasBB ? (u.bigbook.title || 'Big book') : 'Tuần này chưa có', cls: hasBB ? '' : 'lock', soon: !hasBB, onclick: function () { go('viewer', 'bb'); } }));
-    g.appendChild(tile({ tc: '#7B5CD6', pic: hasRD ? picImg(u.reader.frames[0].img) : picEmo('📗'), label: 'Truyện đọc', small: hasRD ? (u.reader.title || 'Reader') : 'Tuần này chưa có', cls: hasRD ? '' : 'lock', soon: !hasRD, onclick: function () { go('viewer', 'rd'); } }));
-    g.appendChild(tile({ tc: '#F28C00', pic: picEmo('🎞️'), label: 'Truyện', small: sst ? ((u.story && u.story.title) || 'Truyện khung') : 'Tuần này chưa có', cls: sst ? '' : 'lock', soon: !sst, onclick: function () { storyRoom(sst); } }));
-    g.appendChild(tile({ tc: '#E3262E', pic: picEmo('🎮'), label: 'Phòng game', small: Object.keys(u.games).length + ' loại', onclick: function () { go('games'); } }));
+    var g = el('div', 'lib-grid'), real = realArt(), hasBB = u.bigbook && u.bigbook.pages && u.bigbook.pages.length, hasRD = u.reader && u.reader.frames && u.reader.frames.length, sst = storyStep();
+    if (hasBB) g.appendChild(tile({ tc: '#2F6FD6', pic: real ? picImg(u.bigbook.pages[0].img) : picArt('ls_o_truyen_v3'), label: 'Big book', small: u.bigbook.title || 'Big book', onclick: function () { go('viewer', 'bb'); } }));
+    if (hasRD) g.appendChild(tile({ tc: '#7B5CD6', pic: real ? picImg(u.reader.frames[0].img) : picArt('cx_o_story'), label: 'Truyện đọc', small: u.reader.title || 'Reader', onclick: function () { go('viewer', 'rd'); } }));
+    if (sst) g.appendChild(tile({ tc: '#F28C00', pic: picArt('ls_o_truyen_v1'), label: 'Truyện', small: (u.story && u.story.title) || 'Truyện khung', onclick: function () { storyRoom(sst); } }));
+    g.appendChild(tile({ tc: '#E3262E', pic: picArt('cx_o_match'), label: 'Phòng game', small: Object.keys(u.games).length + ' loại', onclick: function () { go('games'); } }));
     scr.appendChild(g);
+
+    /* Video: bài hát, truyện, hội thoại đã lọc (cả video đã dùng trong các ngày và video chưa dùng) */
+    scr.appendChild(el('h3', 'sec-h', '🎬 Video bài hát, truyện, hội thoại'));
+    var bar = el('div', 'vl-bar'), kinds = el('div', 'vl-chips'), scopes = el('div', 'vl-chips'), cnt = el('span', 'vl-cnt'), grid = el('div', 'vlib');
+    function chip(box, label, on, fn) { var b = el('button', 'vl-chip' + (on ? ' on' : ''), esc(label)); b.type = 'button'; b.onclick = fn; box.appendChild(b); return b; }
+    function fill() {
+      kinds.innerHTML = ''; scopes.innerHTML = ''; grid.innerHTML = '';
+      VK.forEach(function (k) { chip(kinds, k[1], S.lib.kind === k[0], function () { S.lib.kind = k[0]; fill(); }); });
+      chip(scopes, 'Tuần này', S.lib.scope === 'this', function () { S.lib.scope = 'this'; fill(); });
+      chip(scopes, 'Tất cả các tuần', S.lib.scope === 'all', function () { S.lib.scope = 'all'; fill(); });
+      var ids = S.lib.scope === 'this' ? [uid()] : WEEKS.map(function (w) { return w.id; }), seen = {}, n = 0;
+      ids.forEach(function (id) {
+        var list = (id === uid() ? unitVideos() : ytList(id)).filter(function (v) { return (S.lib.kind === 'all' || v.kind === S.lib.kind) && !(S.lib.scope === 'all' && seen[v.id]); });
+        if (!list.length) return;
+        if (S.lib.scope === 'all') { var w = wk(id); grid.appendChild(el('h4', 'vl-h', 'Tuần ' + w.no + ' · ' + esc(w.id) + ' ' + esc(w.vn) + ' <small>' + list.length + ' video</small>')); }
+        list.forEach(function (v) { seen[v.id] = 1; n++; grid.appendChild(xtVideo(v, { full: true })); });
+      });
+      if (!n) grid.appendChild(el('p', 'scr-fine', 'Chưa có video loại này ở tuần này. Chạm “Tất cả các tuần” để xem thêm.'));
+      cnt.textContent = n + ' video'; refreshXt();
+    }
+    bar.append(kinds, scopes, cnt); scr.append(bar, grid); fill();
+    scr.appendChild(el('p', 'scr-fine', 'Xem đủ 30 giây một video được +1 ⭐ (tối đa 3 ⭐ mỗi ngày). Video chạy từ YouTube, ba mẹ nên ngồi cạnh bé.'));
   };
   function storyRoom(st) { /* chạy bước truyện khung như một ngày riêng */
     var u = U(); if (!st) return;
@@ -418,7 +459,7 @@
     var g = el('div', 'lib-grid games');
     Object.keys(u.games).forEach(function (k) {
       var gm = u.games[k], onDay = days().filter(function (n) { return (u.days[n].steps || []).some(function (s) { return s.t === 'game' && s.game === k; }); })[0];
-      g.appendChild(tile({ tc: '#E3262E', pic: picEmo(gm.chips[0][0]), label: gm.name, small: 'Loại ' + gm.no + (onDay ? ' · ngày ' + onDay : ''), onclick: function () { PB.hubPlay(k, onDay || 0); } }));
+      g.appendChild(tile({ tc: '#E3262E', pic: picArt(GAME_ART[k] || 'cx_o_match'), label: gm.name, small: 'Loại ' + gm.no + (onDay ? ' · ngày ' + onDay : ''), onclick: function () { PB.hubPlay(k, onDay || 0); } }));
     });
     scr.appendChild(g);
   };
@@ -524,7 +565,7 @@
   function refreshXt() {
     var ids = xtIds(), c = document.querySelector('#pbs-xt .xt-day');
     if (c) { c.textContent = '⭐ ' + ids.length + '/' + XT_MAX; c.title = 'Sao từ video Xem thêm hôm nay'; c.classList.toggle('full', ids.length >= XT_MAX); }
-    [].forEach.call(document.querySelectorAll('#pbs-xt .xt-card.vid'), function (b) { b.classList.toggle('got', ids.indexOf(b.dataset.id) >= 0); });
+    [].forEach.call(document.querySelectorAll('.xt-card.vid'), function (b) { b.classList.toggle('got', ids.indexOf(b.dataset.id) >= 0); });
   }
   PB.xtReward = function (v) {
     var ids = xtIds();
@@ -536,7 +577,7 @@
   };
   var XT_KIND = { song: ['Bài hát', '🎵', 'k-song'], story: ['Truyện video', '📖', 'k-story'], dialogue: ['Hội thoại', '💬', 'k-dlg'] };
   function xtLen(v) { if (!v.len) return ''; var n = v.len | 0; return (v.approx ? '~' : '') + Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2); }
-  function xtVideo(v) {
+  function xtVideo(v, o) {
     var k = XT_KIND[v.kind] || XT_KIND.song;
     var c = el('button', 'xt-card vid ' + k[2]); c.type = 'button'; c.title = v.title || ''; c.dataset.id = v.id;
     var th = el('div', 'xt-thumb', '<span class="xt-emo" aria-hidden="true">' + k[1] + '</span>');
@@ -545,12 +586,17 @@
     th.appendChild(im); th.appendChild(el('i', 'xt-play', '▶')); th.appendChild(el('i', 'xt-star', '⭐'));
     var ln = xtLen(v); if (ln) th.appendChild(el('span', 'xt-len', ln));
     c.append(th, el('span', 'xt-tag', k[0]), el('span', 'xt-cap', esc(v.title || '')));
+    if (o && o.full) c.appendChild(el('span', 'xt-ch', esc(v.channel || '') + (v.day ? ' · bài ngày ' + v.day : '')));
     c.onclick = function () { if (PB.ytModal) PB.ytModal(v); };
     return c;
   }
+  function ytList(id) { return (window.PB_YT && window.PB_YT[id]) || []; }
+  /* Video của tuần đang mở: video chưa dùng trong các ngày (đã lọc) đứng trước, rồi video đã dùng trong các bước ngày. */
   function unitVideos() {
-    var u = U(), seen = {}, out = [];
-    days().forEach(function (n) { (u.days[n].steps || []).forEach(function (s) { var v = s.t === 'yt' && s.video; if (v && v.id && !seen[v.id]) { seen[v.id] = 1; out.push(v); } }); });
+    var u = U(), seen = {}, out = [], inDay = [];
+    days().forEach(function (n) { (u.days[n].steps || []).forEach(function (s) { var v = s.t === 'yt' && s.video; if (v && v.id && inDay.indexOf(v.id) < 0) { inDay.push(v.id); } }); });
+    ytList(uid()).forEach(function (v) { if (v.id && !seen[v.id] && inDay.indexOf(v.id) < 0) { seen[v.id] = 1; out.push(v); } });
+    days().forEach(function (n) { (u.days[n].steps || []).forEach(function (s) { var v = s.t === 'yt' && s.video; if (v && v.id && !seen[v.id]) { seen[v.id] = 1; var e = ytList(uid()).filter(function (x) { return x.id === v.id; })[0]; out.push(e || Object.assign({ day: n }, v)); } }); });
     return out;
   }
   function buildXt() {
@@ -606,6 +652,7 @@
   PB.hubPlay = function (game, day) { killSplash(); go('playgame', { game: game, day: day || 0 }); };
   PB.hubWeek = setWeek;
   PB.go = go;
+  PB.totalStars = starCount; PB.totalDays = dayCount; PB.refreshStars = refreshStars; PB.goHome = function () { go('home'); };
 
   /* ================= Chế độ thử (chỉ khi mở với ?thu=1): giả lập "máy không nghe thấy" để xem vòng lại ================= */
   (function () {

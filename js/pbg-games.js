@@ -52,7 +52,7 @@
     row.appendChild(rep); ctx.play.append(area, slot, row); ctx.setDots(TOTAL);
     rep.onclick = function () { if (target) PB.sayWord(target); };
     function draw(opts, sample) {
-      area.innerHTML = '';
+      area.innerHTML = ''; area.dataset.n = opts.length;
       opts.forEach(function (o, i) {
         var b = opt(o, 'balloon' + (sample ? (o.w === target.w ? ' sample' : ' dim') : '')); b.style.background = PB.pastel[(i + done) % 6]; b.style.animationDelay = (i * 0.4) + 's';
         if (!sample) b.onclick = function () { choose(b, o); }; area.appendChild(b);
@@ -162,7 +162,7 @@
       if (!ctx.alive()) return;
       if (!queue.length) { ctx.finish('Con đoán giỏi quá!', 'Con mở đúng ' + (TOTAL - 1) + ' quả bóng bí ẩn.'); return; }
       target = queue.shift(); locked = false; slot.innerHTML = ''; area.innerHTML = '';
-      var opts = shuffle([target].concat(others(ctx, target, first ? 1 : 2))), cards = [];
+      var opts = shuffle([target].concat(others(ctx, target, first ? 1 : 2))), cards = []; area.dataset.n = opts.length;
       opts.forEach(function (o, i) {
         var b = el('button', 'pbg-opt balloon mystery' + (first && o.w === target.w ? ' sample' : '')); b.type = 'button'; b.setAttribute('aria-label', 'bóng bí ẩn'); b.style.background = PB.pastel[(i + done + 2) % 6]; b.innerHTML = '<span class="q">?</span>'; b.style.animationDelay = (i * 0.4) + 's';
         if (!first) b.onclick = function () { reveal(b, o); }; area.appendChild(b); cards.push({ b: b, o: o });
