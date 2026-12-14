@@ -129,7 +129,7 @@
     markSide(); refreshStars();
     try { window.scrollTo(0, 0); } catch (e) { /* bỏ qua */ }
   }
-  var SIDE_OF = { home: 'home', weeks: 'home', map: 'map', day: 'map', session: 'map', play: 'map', box: 'box', shop: 'shop', lib: 'lib', viewer: 'lib', games: 'lib', playgame: 'lib', parent: 'parent' };
+  var SIDE_OF = { home: 'home', weeks: 'home', map: 'map', day: 'map', play: 'map', box: 'box', shop: 'shop', lib: 'lib', viewer: 'lib', games: 'lib', playgame: 'lib', parent: 'parent' };
   function markSide() {
     var on = SIDE_OF[S.cur.name];
     [].forEach.call(S.root.querySelectorAll('.sd-btn[data-go]'), function (b) { b.classList.toggle('on', b.dataset.go === on); });
@@ -208,90 +208,92 @@
     scr.appendChild(el('p', 'scr-fine', 'Tuần có dấu ★ là bản đã có hình và giọng thật. Các tuần còn lại là bản dựng khung: hình và giọng đang là bản máy tạm, sẽ thay khi sản xuất hàng loạt.'));
   };
 
-  /* ================= Bản đồ (vẽ tạm bằng SVG) ================= */
-  var ROAD = 'M -50 770 C 150 650 330 860 560 750 S 900 570 1120 650 S 1480 710 1660 520';
-  function worldSvg() {
-    return '<svg class="wsvg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">' +
-      '<defs><linearGradient id="pbsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3F4"/><stop offset=".7" stop-color="#E6F6FB"/></linearGradient></defs>' +
-      '<rect width="1600" height="900" fill="url(#pbsSky)"/><circle cx="1400" cy="120" r="62" fill="#FFE27A"/>' +
-      '<g fill="#fff" opacity=".92"><ellipse cx="250" cy="120" rx="92" ry="30"/><ellipse cx="318" cy="98" rx="62" ry="32"/><ellipse cx="760" cy="200" rx="84" ry="26"/><ellipse cx="820" cy="182" rx="52" ry="26"/><ellipse cx="1130" cy="110" rx="76" ry="24"/></g>' +
-      '<path d="M0 470 C250 360 450 440 700 380 S1150 300 1600 400 L1600 900 L0 900Z" fill="#A8DC78"/>' +
-      '<path d="M0 600 C300 520 600 600 900 540 S1400 480 1600 560 L1600 900 L0 900Z" fill="#7CC651"/>' +
-      '<g><rect x="70" y="560" width="16" height="50" fill="#8A5A2B"/><circle cx="78" cy="540" r="44" fill="#4FAE45"/>' +
-      '<rect x="1290" y="470" width="16" height="50" fill="#8A5A2B"/><circle cx="1298" cy="450" r="40" fill="#4FAE45"/>' +
-      '<rect x="860" y="470" width="14" height="42" fill="#8A5A2B"/><circle cx="867" cy="452" r="34" fill="#5BBB4F"/>' +
-      '<rect x="1010" y="790" width="16" height="50" fill="#8A5A2B"/><circle cx="1018" cy="770" r="42" fill="#4FAE45"/></g>' +
-      '<path d="' + ROAD + '" fill="none" stroke="#B8841F" stroke-width="74" stroke-linecap="round"/>' +
-      '<path id="pbs-road" d="' + ROAD + '" fill="none" stroke="#F6D58A" stroke-width="58" stroke-linecap="round"/>' +
-      '<path d="' + ROAD + '" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="26 22" stroke-linecap="round" opacity=".85"/></svg>';
+  /* ================= Bản đồ hành trình (chép khung bản đồ của Little Seed / Seedling) =================
+     Một tranh vẽ tay khổ ngang 16:9, đường đất uốn qua tranh (toạ độ % dò từ dải đất trống trong tranh gốc),
+     biển số cắm trên đường, bé (avatar) đứng ở biển đang học, sân khấu cuối đường dẫn sang tuần sau.
+     Web nhà chỉ có các ngày học ở nhà: buổi học trên lớp thuộc web lớp nên KHÔNG chen vào đường đi này.
+     Tranh nền là tranh của Little Seed / Seedling dùng tạm; khi có tranh bản đồ riêng của Pre B thì thay hai tệp assets/ui/map_*.webp. */
+  var WORLD = {
+    seed: { img: 'map_seed', end: [86.8, 26.5], board: [15.6, 90.8], poly: [[13.8,98.8],[15.7,98],[17.6,97.3],[19.4,96.6],[21.3,95.9],[23.2,95.3],[25.1,94.7],[27,94.1],[28.9,93.6],[30.8,93.1],[32.7,92.7],[34.6,92.1],[36.5,91.4],[38.3,90.6],[40.2,89.7],[42,88.8],[43.9,87.8],[45.7,86.8],[47.5,85.6],[49.2,84.1],[50.8,82.1],[52.1,79.7],[53,76.6],[53.2,73.3],[52.9,69.9],[51.9,67],[50.6,64.5],[49.1,62.4],[47.4,60.7],[45.7,59.3],[43.9,57.9],[42.1,56.6],[40.3,55.4],[38.6,54],[36.8,52.5],[35.2,50.6],[33.8,48.3],[32.8,45.4],[32.4,42.1],[32.7,38.8],[33.6,35.7],[34.7,33],[36.1,30.7],[37.8,28.9],[39.5,27.6],[41.4,26.4],[43.2,25.4],[45,24.3],[46.8,23.2],[48.7,22.4],[50.6,21.9],[52.5,21.7],[54.4,21.7],[56.4,21.5],[58.3,21.6],[60.2,21.9],[62.1,22.2],[64,22.8],[65.9,23.5],[67.7,24.3],[69.6,25.2],[71.5,26],[73.3,26.6],[75.3,26.9],[77.2,27],[79.1,27.1],[81,27.1],[82.9,27],[84.9,26.8],[86.8,26.5]] },
+    canopy: { img: 'map_canopy', end: [86.6, 26.6], board: [36.5, 88.2], poly: [[36.7,99],[38.2,98],[39.6,96.6],[40.9,94.9],[42.1,92.9],[43.3,91],[44.5,89.1],[45.8,87.4],[47.2,86],[48.6,84.7],[50,83.2],[51.2,81.4],[52.3,79.2],[53,76.7],[53.2,73.8],[53,71],[52.4,68.4],[51.5,66.1],[50.3,64.1],[49,62.3],[47.7,60.8],[46.2,59.5],[44.8,58.3],[43.3,57.1],[41.8,56],[40.3,55],[38.8,54],[37.3,52.8],[35.9,51.4],[34.6,49.7],[33.5,47.6],[32.7,45.1],[32.4,42.4],[32.6,39.5],[33.1,36.9],[34,34.4],[35.1,32.3],[36.3,30.5],[37.7,28.9],[39.1,27.5],[40.5,26.2],[42,25.2],[43.5,24.2],[45.1,23.4],[46.7,22.8],[48.3,22.4],[49.9,22],[51.5,21.8],[53.1,21.7],[54.7,21.6],[56.3,21.5],[57.9,21.5],[59.5,21.8],[61.1,22],[62.7,22.4],[64.3,22.9],[65.9,23.5],[67.5,24.2],[69,24.9],[70.6,25.6],[72.2,26.2],[73.7,26.7],[75.3,26.9],[77,27],[78.6,27.1],[80.2,27.1],[81.8,27.1],[83.4,27],[85,26.8],[86.6,26.6]] }
+  };
+  var ZONE_C = ['#E3262E', '#F28C00', '#2F8F5B'];
+  var SIGN_SHAPE = ['circle', 'diamond', 'square', 'circle'];
+  /* điểm ở tỉ lệ f (0..1) chiều dài đường, và đoạn đường từ đầu tới đó */
+  function roadTo(poly, f) {
+    var tot = 0, i, seg = [];
+    for (i = 1; i < poly.length; i++) { seg.push(Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1])); tot += seg[i - 1]; }
+    var t = Math.max(0, Math.min(1, f)) * tot, acc = 0, pts = [poly[0]];
+    for (i = 1; i < poly.length; i++) {
+      if (acc + seg[i - 1] >= t) { var r = seg[i - 1] ? (t - acc) / seg[i - 1] : 0; pts.push([poly[i - 1][0] + (poly[i][0] - poly[i - 1][0]) * r, poly[i - 1][1] + (poly[i][1] - poly[i - 1][1]) * r]); return pts; }
+      acc += seg[i - 1]; pts.push(poly[i]);
+    }
+    return pts;
   }
-  /* Các ngày web đi theo thứ tự; hai buổi trên lớp của tuần chen vào sau ngày thứ 2 và sau ngày cuối. */
-  function mapNodes() {
-    var u = U(), out = [], ss = (u.lop && u.lop.sessions) || {}, sn = Object.keys(ss).map(Number).sort(function (a, b) { return a - b; }), ds = days();
-    ds.forEach(function (n, i) {
-      out.push({ k: 'day', n: n });
-      if (sn[0] != null && i === Math.min(1, ds.length - 1)) out.push({ k: 'ses', n: sn[0] });
-      if (sn[1] != null && i === ds.length - 1) out.push({ k: 'ses', n: sn[1] });
-    });
-    return out;
+  function roadD(pts) { return pts.map(function (p, k) { return (k ? 'L' : 'M') + (p[0] * 1.6).toFixed(2) + ' ' + (p[1] * 0.9).toFixed(2); }).join(' '); }
+  function kidAva() {
+    var a = {}; try { a = (JSON.parse(localStorage.getItem('pb_shop_p') || '{}')._shop || {}).ava || {}; } catch (e) { a = {}; }
+    var c = a.c || 'bong'; return R + 'assets/qua/' + (a.o ? 'ava_' + c + '_' + a.o : 'kids_' + c + '_a') + '.webp';
   }
   SCREENS.map = function (scr) {
-    var u = U(), w = wk(uid()), nd = nextDay(), i0 = wkIdx(uid());
+    var u = U(), w = wk(uid()), ds = days(), nd = nextDay(), i0 = wkIdx(uid());
     scr.classList.add('mapscr');
-    var wd = el('div', 'world'); wd.innerHTML = worldSvg();
-    var nodes = mapNodes(), shapes = ['sq0', 'sq1', 'sq2'], di = 0;
-    nodes.forEach(function (nd2) {
-      var b;
-      if (nd2.k === 'day') {
-        var st = isDone(nd2.n) ? 'done' : (nd2.n === nd ? 'now' : '');
-        b = el('button', 'sign ' + shapes[di++ % 3] + (st ? ' ' + st : ''), '<span class="sg-pole"></span><span class="sg-face"><b>' + nd2.n + '</b></span>');
-        b.setAttribute('aria-label', 'Ngày ' + nd2.n); b.onclick = function () { go('day', nd2.n); };
-      } else {
-        b = el('button', 'wzoom', '<small>Buổi</small><b>' + nd2.n + '</b>');
-        b.setAttribute('aria-label', 'Buổi học với cô ' + nd2.n); b.onclick = function () { go('session', nd2.n); };
-      }
-      nd2.el = b; wd.appendChild(b);
+    var Wd = WORLD[i0 % 2 ? 'canopy' : 'seed'], zc = ZONE_C[i0 % 3], nDone = ds.filter(isDone).length, allDone = nDone === ds.length;
+    var f = function (k) { return ds.length > 1 ? 0.13 + 0.74 * k / (ds.length - 1) : 0.5; };
+    var pos = ds.map(function (n, k) { var p = roadTo(Wd.poly, f(k)); return p[p.length - 1]; });
+    var last = -1; ds.forEach(function (n, k) { if (isDone(n)) last = k; });
+    var wd = el('div', 'world'), sc = el('div', 'wscroll'), cv = el('div', 'wcanvas'); sc.appendChild(cv); wd.appendChild(sc);
+    wd.style.setProperty('--wbg', 'url("' + UI + Wd.img + '.webp")');
+    var road = roadD(Wd.poly);
+    cv.innerHTML = '<svg class="wroad" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><path d="' + road + '" class="edge"/><path d="' + road + '" class="sand"/>' +
+      (last >= 0 ? '<path d="' + roadD(roadTo(Wd.poly, f(last))) + '" class="gold"/>' : '') + '<path d="' + road + '" class="dash"/></svg>';
+    var bd = el('button', 'wboard', '<b>Tuần ' + w.no + '</b><span>' + esc(u.topic) + '</span>'); bd.type = 'button';
+    bd.style.left = 'calc(' + pos[0][0] + '% - max(2.6cqw, 24px))'; bd.style.top = (pos[0][1] - 1.5) + '%'; bd.style.setProperty('--zc', zc); bd.onclick = function () { go('weeks'); };
+    cv.appendChild(bd);
+    var nowK = -1;
+    ds.forEach(function (n, k) {
+      var done = isDone(n), now = !allDone && n === nd; if (now) nowK = k;
+      var b = el('button', 'sign ' + SIGN_SHAPE[k % 4] + (done ? ' done' : '') + (now ? ' now' : '') + (String(n).length > 1 ? ' n2' : ''),
+        '<span class="sg-pole"></span><span class="sg-face"><b>' + (done ? '★' : n) + '</b></span>');
+      b.type = 'button'; b.style.left = pos[k][0] + '%'; b.style.top = pos[k][1] + '%'; b.style.setProperty('--zc', zc); b.style.setProperty('--d', (k * 0.08).toFixed(2) + 's');
+      b.setAttribute('aria-label', 'Ngày ' + n + (done ? ', đã xong' : '')); b.title = 'Ngày ' + n + ': ' + (u.days[n].tag || '');
+      b.onclick = function () { go('day', n); };
+      cv.appendChild(b);
     });
-    var hud = el('div', 'wh');
-    hud.innerHTML = '<div class="wh-name"><b>' + esc(u.unit) + ' · ' + esc(u.topic) + '</b><small>Tuần ' + w.no + ' · ' + esc(w.en) + '</small></div>' +
-      '<div class="wh-prog"><span>⭐</span><b>' + days().filter(isDone).length + '/' + days().length + '</b></div>';
-    var gb = el('button', 'wh-go', '<b aria-hidden="true">▶</b> Ngày ' + nd); gb.type = 'button'; gb.onclick = function () { go('day', nd); };
-    hud.appendChild(gb);
-    wd.appendChild(hud);
     var pv = WEEKS[i0 - 1], nx = WEEKS[i0 + 1];
-    var bl = el('button', 'wboard l' + (pv ? '' : ' lock'), pv ? '← ' + pv.id : ''), br = el('button', 'wboard r' + (nx ? '' : ' lock'), nx ? nx.id + ' →' : '');
-    bl.type = br.type = 'button';
-    if (pv) bl.onclick = function () { setWeek(pv.id); }; else bl.style.display = 'none';
-    if (nx) br.onclick = function () { setWeek(nx.id); }; else br.style.display = 'none';
-    wd.append(bl, br, el('p', 'wfine', 'Bản đồ vẽ tạm bằng hình khối, chờ tranh bản đồ thật.'));
+    var fin = el('button', 'wfinal' + (allDone ? ' on' : ''), '<span aria-hidden="true">🏆</span><small>' + (nx ? 'Tuần sau' : 'Kết khoá') + '</small>'); fin.type = 'button';
+    fin.style.left = Wd.end[0] + '%'; fin.style.top = Wd.end[1] + '%';
+    if (nx) { fin.setAttribute('aria-label', 'Sang tuần sau: ' + nx.id); fin.onclick = function () { setWeek(nx.id); }; } else fin.style.cursor = 'default';
+    cv.appendChild(fin);
+    var me = pos[Math.max(0, nowK)], mp = allDone ? Wd.end : me;
+    var wme = el('div', 'wme', '<img alt="" src="' + kidAva() + '">'); wme.style.left = mp[0] + '%'; wme.style.top = mp[1] + '%';
+    if (mp[0] > 60 && !allDone) wme.classList.add('l');
+    cv.appendChild(wme);
+    var hud = el('div', 'whud');
+    hud.innerHTML = '<span class="wh-name" style="--c:' + zc + '">' + esc(u.unit) + ' · ' + esc(u.topic) + '</span>' +
+      '<span class="wh-prog"><i style="width:' + Math.round(100 * nDone / Math.max(1, ds.length)) + '%"></i><b>' + nDone + '/' + ds.length + ' ngày</b></span>';
+    if (!allDone) {
+      var gb = el('button', 'wh-go', '<b>▶ Học ngay!</b><span>Ngày ' + nd + ' · ' + ((u.days[nd].steps || []).length) + ' bước</span>'); gb.type = 'button'; gb.onclick = function () { go('day', nd); };
+      hud.append(el('i', 'wh-brk'), gb);
+    }
+    wd.appendChild(hud);
+    var bt = el('div', 'wbtns');
+    function mb(ico, lb, fn) { var x = el('button', 'wmbtn', '<b aria-hidden="true">' + ico + '</b><span>' + lb + '</span>'); x.type = 'button'; x.onclick = fn; return x; }
+    if (pv) bt.appendChild(mb('⬅️', 'Tuần trước', function () { setWeek(pv.id); }));
+    bt.appendChild(mb('🗺️', 'Các tuần', function () { go('weeks'); }));
+    if (nx) bt.appendChild(mb('➡️', 'Tuần sau', function () { setWeek(nx.id); }));
+    wd.appendChild(bt);
     scr.appendChild(wd);
     var ml = el('div', 'maplist');
-    nodes.forEach(function (nd4) {
-      if (nd4.k === 'day') ml.appendChild(tile({ tc: isDone(nd4.n) ? '#3BB273' : '#2F6FD6', pic: picCover(u), label: 'Ngày ' + nd4.n, small: isDone(nd4.n) ? 'Chơi lại' : (nd4.n === nd ? '▶ Hôm nay' : u.days[nd4.n].tag), state: isDone(nd4.n) ? 'done' : (nd4.n === nd ? 'now' : ''), badge: isDone(nd4.n) ? '✓' : '', onclick: function () { go('day', nd4.n); } }));
-      else ml.appendChild(tile({ tc: '#7B5CD6', pic: picScene(), label: 'Buổi ' + nd4.n + ' với cô', small: 'Học ở lớp', onclick: function () { go('session', nd4.n); } }));
+    ds.forEach(function (n) {
+      ml.appendChild(tile({ tc: isDone(n) ? '#3BB273' : '#2F6FD6', pic: picCover(u), label: 'Ngày ' + n, small: isDone(n) ? 'Chơi lại' : (n === nd ? '▶ Hôm nay' : u.days[n].tag), state: isDone(n) ? 'done' : (n === nd ? 'now' : ''), badge: isDone(n) ? '✓' : '', onclick: function () { go('day', n); } }));
     });
     scr.appendChild(ml);
-    var path = wd.querySelector('#pbs-road'), L = path.getTotalLength ? path.getTotalLength() : 0;
-    nodes.forEach(function (nd3, i) {
-      var f = nodes.length > 1 ? 0.1 + 0.8 * (i / (nodes.length - 1)) : 0.5;
-      var p = L ? path.getPointAtLength(L * f) : { x: 160 + i * 250, y: 700 };
-      nd3.el.style.left = (p.x / 16) + '%'; nd3.el.style.top = (p.y / 9) + '%';
+    /* điện thoại dọc: bản đồ cuộn ngang, tự cuộn tới ngày bé đang học */
+    requestAnimationFrame(function () {
+      var t = sc.querySelector('.sign.now') || [].slice.call(sc.querySelectorAll('.sign.done')).pop();
+      if (t && sc.scrollWidth > sc.clientWidth + 4) sc.scrollLeft = Math.max(0, t.offsetLeft - sc.clientWidth / 2);
     });
-  };
-
-  SCREENS.session = function (scr, n) {
-    var u = U(), s = (u.lop.sessions || {})[n] || {};
-    scr.classList.add('sessscr');
-    var card = el('div', 'dy-card ses');
-    var spic = picCover(u); spic.classList.add('dy-pic'); card.appendChild(spic);
-    var body = el('div', 'dy-body');
-    body.append(pill('Buổi học với cô · ' + (s.tag || '') + ' · Buổi ' + n + '/30'), el('h2', null, 'Buổi ' + esc(n) + ' · ' + esc(u.unit) + ' ' + esc(u.topic)));
-    body.appendChild(el('p', 'ls-goal', 'Buổi này con học cùng cô và các bạn ở lớp. Ở nhà, ba mẹ ôn cùng con 1–2 phút theo gợi ý bên dưới.'));
-    if (s.zalo) body.appendChild(el('div', 'dy-parent pre', esc(String(s.zalo))));
-    var lk = el('a', 'ls-gonext alt', '👩‍🏫 Xem giáo án của buổi (web lớp)'); lk.href = R + 'lop/?u=' + encodeURIComponent(uid()) + '&b=' + encodeURIComponent(n);
-    body.appendChild(lk);
-    var b = el('button', 'ls-gonext back', '↩ Về bản đồ'); b.type = 'button'; b.onclick = back; body.appendChild(b);
-    card.appendChild(body); scr.appendChild(card);
   };
 
   /* ================= Trang ngày: thẻ trái + các ô "Bước" ================= */
@@ -510,7 +512,7 @@
       '<li>Bước có 🎤: bé nói to khi ô ghi âm sáng. Nếu máy không nghe thấy, Cô Hươu nhắc, câu đó quay lại ở lượt sau, và lần sau có khung xám gợi ý.</li>' +
       '<li>Cô Hươu nói tiếng Việt và tiếng Anh theo từng giai đoạn: ít tiếng Việt dần khi bé quen.</li>' +
       '<li>Từ máy chưa nghe thấy bé nói được gom vào <b>Hộp ôn</b>.</li>' +
-      '<li>Hai buổi trên lớp mỗi tuần hiện trên bản đồ (ô “Buổi”). Cô gửi ba mẹ vài câu hỏi 1 phút để hỏi bé buổi tối.</li></ul>' +
+      '<li>Bản đồ chỉ có bốn ngày học ở nhà của tuần. Hai buổi học trên lớp với cô nằm ở web lớp; cô gửi ba mẹ vài câu hỏi 1 phút để hỏi bé buổi tối.</li></ul>' +
       '<h3>Bốn ngày của ' + esc(u.unit) + '</h3>';
     days().forEach(function (n) {
       var d = u.days[n], det = el('details', 'par-day');

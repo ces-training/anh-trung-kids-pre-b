@@ -3,7 +3,7 @@
 Web tĩnh, mở thẳng từ `index.html`, không cần máy chủ. Hai web con tách riêng, dựng theo khung của web Little Seed và Seedling.
 
 - `index.html`: trang chủ có hai nút lớn (Web nhà, Web lớp) và danh sách 15 tuần (tuần mở đầu O, U1–U12, hai tuần ôn R1, R2)
-- `nha/?u=U2`: **web nhà** (60 ngày, mỗi tuần 4 ngày). Khung Little Seed: thanh bên vàng, trang chủ ô lớn, bản đồ đường đi, trang ngày, bài học từng bước, Hộp ôn, Thư viện, Ba mẹ, thanh Xem thêm có video. Phòng đổi quà, Huy hiệu, Báo cáo hiện mờ "sắp có". Thêm `&ngay=5` để mở thẳng một ngày
+- `nha/?u=U2`: **web nhà** (60 ngày, mỗi tuần 4 ngày). Khung Little Seed: thanh bên vàng, trang chủ ô lớn, bản đồ hành trình (tranh vẽ tay khổ ngang + đường đất + 4 biển ngày của tuần, bé đứng ở ngày đang học; KHÔNG có buổi trên lớp, buổi lớp chỉ ở web lớp), trang ngày, bài học từng bước, Hộp ôn, Thư viện, Ba mẹ, thanh Xem thêm có video. Phòng đổi quà, Huy hiệu, Báo cáo hiện mờ "sắp có". Thêm `&ngay=5` để mở thẳng một ngày
 - `lop/?u=U2&b=5`: **web lớp** (30 buổi, mỗi tuần 2 buổi). Khung "Buổi trên lớp": chọn tuần, thanh vàng thông tin buổi, thẻ khối có khoảng phút, ô chiếu, cột Lời cô, nút Khối trước / Khối sau
 - `real/`: bộ Unit 11 hoàn chỉnh (hai trang đứng riêng: web nhà và web lớp); có liên kết sang Unit 10, Unit 12 và trang chủ
 - `nha.html`, `lop.html`: chỉ chuyển hướng sang `nha/` và `lop/` (giữ đường dẫn cũ đã in trên QR, kèm `?u=...`)
@@ -31,3 +31,8 @@ Chép từ kho `ces-training/anh-trung-kids-cuoc-thi-7-chang` (chỉ đọc) the
 - Đã kiểm bằng Chromium (Playwright) ở 4 cỡ màn hình: nhận nuôi, chạm, cho ăn, 3 trò chơi, album, vườn, trứng, luyện chiêu, Rồng trùm thắng và thua, avatar. Bài test không nằm trong kho.
 
 Đây là web của riêng khoá Pre B, tách khỏi Little Seed và Seedling (không sửa, không chép ngược).
+
+## Bản đồ hành trình của web nhà (15/12/2026)
+- Chép khung bản đồ Little Seed / Seedling: một tranh khổ ngang 16:9 làm nền, đường đất vẽ bằng SVG theo toạ độ % dò từ dải đất trống trong tranh gốc, biển số cắm trên cột (hình tròn, thoi, vuông), bé (avatar chọn ở Phòng đổi quà) đứng ở ngày đang học, sân khấu cuối đường dẫn sang tuần sau. Mã ở `SCREENS.map` trong `js/pbs-shell.js`, kiểu ở đầu mục "bản đồ hành trình" trong `css/pbs.css`.
+- Tranh nền là tranh thế giới của Little Seed và Seedling dùng tạm: `assets/ui/map_seed.webp`, `assets/ui/map_canopy.webp` (hai tranh cùng hình đường). Tuần chẵn dùng tranh Seed, tuần lẻ dùng tranh Canopy. Khi có tranh bản đồ riêng của Pre B, thay hai tệp này và sửa `WORLD` (toạ độ đường, sân khấu) trong `js/pbs-shell.js`.
+- Điện thoại dọc: tranh cao vừa màn, kéo ngang được, tự cuộn tới ngày đang học; thanh tên tuần và nút chuyển tuần nằm trên và dưới tranh, bốn ô ngày xếp bên dưới.
