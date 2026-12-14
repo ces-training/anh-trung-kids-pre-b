@@ -284,10 +284,13 @@
   var ICON = { hi: '👋', greet: '👋', thetu: '🃏', oxv: '🔁', bb: '📖', truyen: '🎞️', hoidap: '💬', magic: '✨', am: '🔤', game: '🎮', reader: '📗', market: '🛒', interview: '🎤', show: '🌟', yt: '🎵', bye: '👋' };
   PB.stepIcon = function (st) { return st.t === 'game' ? PB.unit.games[st.game].chips[0][0] === '👂' ? '🎮' : '🎮' : (ICON[st.t] || '•'); };
   PB.runDayG = function (host, dayNo, opts) {
-    opts = opts || {}; var d = PB.unit.days[dayNo], steps = [{ t: 'hi', label: 'Bông chào, con đáp Hi!' }].concat(d.steps).concat([{ t: 'bye', label: 'Bye-bye!' }]), k = 0;
-    PB.dayProgress = [];
+    opts = opts || {}; var d = PB.unit.days[dayNo], steps = [{ t: 'hi', label: 'Bông chào, con đáp Hi!' }].concat(d.steps).concat([{ t: 'bye', label: 'Bye-bye!' }]), k = Math.max(0, Math.min(steps.length - 1, opts.from | 0));
+    PB.dayProgress = []; PB.dayWeak = [];
+    /* opts.from: bước bắt đầu (0 = chào, 1.. = các bước của ngày, cuối = bye); opts.to: dừng trước bước này rồi gọi onExit (phòng truyện); opts.onStep(k, st, tổng) mỗi khi vào bước */
     function go() {
+      if (opts.to != null && k >= opts.to) { PB.stopAudio(); if (opts.onExit) opts.onExit(); return; }
       if (k >= steps.length) return finish();
+      if (opts.onStep) { try { opts.onStep(k, steps[k], steps.length); } catch (e) { /* bỏ qua */ } }
       var st = steps[k], next = function () { k++; go(); };
       if (st.t === 'game') { PB.stopAudio(); PB.newRun(); host.dataset.step = 'game:' + st.game; var g = el('div'); host.innerHTML = ''; host.appendChild(g); PB.start(g, st.game, { day: dayNo, words: st.words, onExit: next }); return; }
       st.chips = [[ICON[st.t] || '•', PB.stepName(st)]]; st.parent = st.label || '';

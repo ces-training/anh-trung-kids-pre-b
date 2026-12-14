@@ -324,7 +324,7 @@ body.pbs-on { margin: 0; padding: 0; background: #fff6db; color: var(--ink); fon
 .wh-prog { position: absolute; left: 2.2%; top: 17%; background: #fff; border-radius: 999px; padding: 2px 12px; font: 800 max(13px, 1.6cqw) var(--f-head); box-shadow: 0 3px 0 rgba(0,0,0,.18); display: flex; gap: 6px; }
 .wh-go { position: absolute; right: 2.2%; top: 3%; min-height: 56px; padding: 6px 20px; border: 0; border-radius: 999px; background: var(--green); color: #fff; font: 800 max(16px, 2cqw) var(--f-head); box-shadow: 0 5px 0 #23804f; cursor: pointer; }
 .wboard { position: absolute; bottom: 3%; background: #c58a3b; border: 3px solid #8a5a2b; border-radius: 10px; color: #fff8e6; font: 800 max(11px, 1.4cqw) var(--f-head); padding: 2px 12px; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
-.wboard.l { left: 2%; } .wboard.r { right: 2%; } .wboard.lock { filter: grayscale(.7); opacity: .85; }
+.wboard.l { left: 2%; } .wboard.r { right: 2%; } .wboard.lock { filter: grayscale(.7); opacity: .85; } .wboard.c { left: 50%; transform: translateX(-50%); } a.wboard { text-decoration: none; cursor: pointer; z-index: 5; } a.wboard:hover, a.wboard:focus-visible { filter: brightness(1.12); outline: 3px solid #fff; outline-offset: 2px; }
 .wfine { position: absolute; left: 50%; bottom: 1.5%; transform: translateX(-50%); margin: 0; font-size: 11px; color: #4d6b2a; background: rgba(255,255,255,.7); border-radius: 999px; padding: 1px 12px; white-space: nowrap; }
 
 /* ---------- trang ngày ---------- */
@@ -2218,8 +2218,9 @@ body.pbs-lesson .xt { display: none; } body.pbs-lesson .screen { padding-bottom:
     var gb = el('button', 'wh-go', '<b aria-hidden="true">▶</b> Ngày ' + nd); gb.type = 'button'; gb.onclick = function () { go('day', nd); };
     hud.appendChild(gb);
     w.appendChild(hud);
-    w.appendChild(el('div', 'wboard l', '← Unit 10'));
-    w.appendChild(el('div', 'wboard r lock', 'Unit 12 🔒'));
+    var bl = el('a', 'wboard l', '← Unit 10'), bc = el('a', 'wboard c', '☰ Các tuần'), br = el('a', 'wboard r', 'Unit 12 →');
+    bl.href = '../nha/?u=U10'; bc.href = '../'; br.href = '../nha/?u=U12';
+    w.appendChild(bl); w.appendChild(bc); w.appendChild(br);
     w.appendChild(el('p', 'wfine', 'Bản đồ vẽ tạm bằng hình khối, chờ tranh bản đồ thật.'));
     scr.appendChild(w);
     var path = w.querySelector('#pbs-road'), L = path.getTotalLength ? path.getTotalLength() : 0;

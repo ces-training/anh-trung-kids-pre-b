@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pre B · Web lớp</title>
+<link rel="icon" href="../assets/huou.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Sans+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="../css/pre-b.css">
+<link rel="stylesheet" href="../css/pre-b-lop.css">
+<link rel="stylesheet" href="../css/pbgl.css">
+<link rel="stylesheet" href="../css/pbl-ls.css">
+</head>
+<body class="pb-body">
+<div id="app"></div>
+<script>
+window.PB_ROOT = '../';
+/* mở web lớp không kèm ?u= thì vào tuần mở đầu (O) */
+(function () {
+  try {
+    if (/[?&]u=U11\b/.test(location.search)) { location.replace('../real/pre-b-u11-lop-preview.html'); return; } /* Unit 11 là trang đứng riêng */
+    if (!/[?&]u=/.test(location.search)) history.replaceState(null, '', location.pathname + '?u=O');
+  } catch (e) { /* bỏ qua */ }
+})();
+</script>
+<script src="../js/pb-core.js"></script>
+<script src="../js/pb-weeks.js"></script>
+<script src="../js/pb-day.js"></script>
+<script src="../js/pbg-games.js"></script>
+<script src="../js/pbg-load.js"></script>
+<script src="../js/pbgl-buoi.js"></script>
+<script src="../js/pbl-shell.js"></script>
+</body>
+</html>

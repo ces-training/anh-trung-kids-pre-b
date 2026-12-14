@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var PB = window.PB, el = PB.el, shuffle = PB.shuffle, wait = PB.wait;
-  PB.mediaBase = 'media/';
+  PB.mediaBase = (window.PB_ROOT || '') + 'media/';
 
   /* ---------- tiện ích dùng chung cho mọi trò và bước ---------- */
   PB.W = function (w) { if (w && typeof w === 'object') return w; var t = PB.unit && PB.unit.wt; return (t && t[w]) || { w: w, act: null, snd: null }; };
