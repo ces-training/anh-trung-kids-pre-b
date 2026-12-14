@@ -21,7 +21,12 @@ Web tĩnh, mở thẳng từ `index.html`, không cần máy chủ. Hai web con 
 Chép từ kho `ces-training/anh-trung-kids-cuoc-thi-7-chang` (chỉ đọc) theo skill game-đổi-thưởng-học-sao: ví sao, thú cưng, quái vật, Rồng trùm, vườn, avatar. Con học để kiếm sao (mỗi ngày học xong +1, xem thêm video +1), rồi tiêu sao vào trò chơi; **sao đã kiếm không bao giờ bị trừ**.
 - Sinh lại bằng `python3 cong-cu/qua/build_qua.py` (bản chép nguyên của nguồn mẫu nằm ở `cong-cu/qua/nguon/`, lớp nối giao diện ở `cong-cu/qua/pbs-qua-shim.css`); không sửa thẳng `pbs-qua.js` và `pbs-qua.css`.
 - Một chặng duy nhất (`CHANG_SO = 1`): Rồng trùm mở sau 12 ngày học, một huy hiệu. Kho từ cho trò đố lấy từ O, U1, U2 (tuần có tranh thật).
-- Quà thật, Học bổng, Phiếu: ô hiện mờ "Sắp có", chờ cô duyệt bảng giá. Huy hiệu và Báo cáo cũng "Sắp có".
+- **Quà thật, Học bổng, Phiếu đã mở** theo bảng giá chị Duyên duyệt ngày 14/12/2026 (web nhà kiếm tối đa khoảng 240 sao: 60 ngày học và 3 sao xem thêm mỗi ngày):
+  - Quà thật: 60 sao (món 5.000đ), 100 (10.000đ), 140 (15.000đ), 180 (20.000đ); học xong ít nhất 12 ngày, tối đa 2 món.
+  - Học bổng (mỗi bé 1 phiếu): Đồng 300.000đ = 120 sao và 24 ngày học; Bạc 600.000đ = 170 sao và 40 ngày; Vàng 1.000.000đ = 220 sao và 54 ngày. Không có điều kiện Zoom.
+  - Ba mẹ xác nhận bằng phép nhân; sao trừ ngay khi tạo phiếu. **Web chưa có máy chủ nhận đơn**: web chỉ tạo mã phiếu (QUA-xxxx, HB-xxxx) lưu trên máy bé, ba mẹ đưa mã cho cô ở lớp. Chưa có cách hoàn sao nếu phiếu không được duyệt, cô xử lý tay.
+  - Muốn đổi bảng giá: sửa các bước "bảng giá" trong `cong-cu/qua/build_qua.py` rồi sinh lại.
+- Huy hiệu và Báo cáo (trang chủ) vẫn "Sắp có".
 - Nhân vật avatar và tranh quà là tranh dùng chung của CES, đặt tạm.
 - Đã kiểm bằng Chromium (Playwright) ở 4 cỡ màn hình: nhận nuôi, chạm, cho ăn, 3 trò chơi, album, vườn, trứng, luyện chiêu, Rồng trùm thắng và thua, avatar. Bài test không nằm trong kho.
 

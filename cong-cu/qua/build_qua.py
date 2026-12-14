@@ -41,9 +41,48 @@ qua = qua.replace('href="#/g/${qGroup()}"', 'href="#/hoc"')
 choi = choi.replace('href="#/g/${qGroup()}"', 'href="#/hoc"')
 # khung màn: không dùng lớp .screen của web nhà
 qua = qua.replace('class="screen qscr', 'class="pbq-screen qscr')
-# Quà thật, Học bổng, Phiếu: chờ chị duyệt bảng giá, hiện mờ "Sắp có"
-for h in ('qua-that', 'hoc-bong', 'phieu'):
-    qua = sub1(qua, "hubTile({href:'#/qua/%s'," % h, "hubTile({soon:true, href:'#/qua/%s'," % h, 'tile ' + h)
+# ---------- Quà thật, Học bổng, Phiếu: bảng giá chị Duyên duyệt 14/12/2026 ----------
+# Web nhà Pre B kiếm tối đa khoảng 240 sao (60 ngày học + 3 sao xem thêm mỗi ngày), nên hạ giá so với bản cuộc thi.
+qua = sub1(qua, "giftMinLessons:6", "giftMinLessons:12", 'điều kiện quà thật (12 ngày)')
+g0 = qua.index('const GIFTS = ['); g1 = qua.index('];', g0)
+blk = qua[g0:g1]
+for a_, b_ in (('p:120', 'p:60'), ('p:200', 'p:100'), ('p:280', 'p:140'), ('p:350', 'p:180')):
+    if a_ not in blk:
+        sys.exit('KHÔNG TÌM THẤY giá quà ' + a_)
+    blk = blk.replace(a_, b_)
+qua = qua[:g0] + blk + qua[g1:]
+qua = sub1(qua, "p:350, vnd:'300.000đ', les:12, zoom:0", "p:120, vnd:'300.000đ', les:24, zoom:0", 'học bổng Đồng')
+qua = sub1(qua, "p:500, vnd:'600.000đ', les:15, zoom:2", "p:170, vnd:'600.000đ', les:40, zoom:0", 'học bổng Bạc')
+qua = sub1(qua, "p:650, vnd:'1.000.000đ', les:18, zoom:3", "p:220, vnd:'1.000.000đ', les:54, zoom:0", 'học bổng Vàng')
+# không có đăng nhập PIN trong web nhà: ba mẹ xác nhận bằng cổng phép nhân
+qua = sub1(qua, "  if(!KID || KID.temp){ toast('Ba mẹ nhập mã PIN do CES cấp để đổi quà thật nhé.'); askProfile(KID&&KID.group||'', route); return false; }\n", "", 'bỏ PIN')
+# trao quà ở lớp, không qua Zalo hay máy chủ
+qua = sub1(qua, "hdSay('Cảm ơn ba mẹ. Cô đã nhận phiếu, cô sẽ kiểm tra và báo ba mẹ qua Zalo nhé.');", "hdSay('Cảm ơn ba mẹ. Ba mẹ đưa mã phiếu cho cô ở lớp nhé.');", 'lời cảm ơn')
+qua = sub1(qua, "<p>CES kiểm tra tiến độ học của con trong 3 ngày làm việc rồi báo ba mẹ qua Zalo. Ba mẹ có thể chụp màn hình phiếu này gửi vào nhóm Zalo của cuộc thi.</p>",
+           "<p>Ba mẹ đưa mã phiếu này cho cô ở lớp (hoặc chụp màn hình gửi cô). Cô kiểm tra tiến độ học của con rồi trao quà.</p>", 'chữ phiếu')
+qua = sub1(qua, '<a class="btn g" href="${ZALO_LINK}" target="_blank" rel="noopener">📤 Mở nhóm Zalo</a>', '', 'nút Zalo phiếu')
+qua = sub1(qua, "Sao được trừ ngay để giữ chỗ. Nếu CES không duyệt, sao được hoàn đủ vào ví.", "Sao được trừ ngay khi tạo phiếu. Ba mẹ đưa mã phiếu cho cô ở lớp để nhận.", 'ghi chú cổng')
+qua = sub1(qua, "Ba mẹ xác nhận · CES kiểm tra rồi trao quà", "Ba mẹ xác nhận · cô kiểm tra rồi trao quà", 'điều kiện quà')
+qua = sub1(qua, "Con học xong ${Q_RULE.giftMinLessons} buổi (1 chặng) thì đổi được quà thật nhé! Con đã học ${les} buổi.", "Con học xong ${Q_RULE.giftMinLessons} ngày thì đổi được quà thật nhé! Con đã học ${les} ngày.", 'toast quà')
+qua = sub1(qua, "món quà thật trong cuộc thi.", "món quà thật trong khoá học.", 'toast quà tối đa')
+qua = sub1(qua, "Phiếu học bổng trừ vào học phí khoá Anh – Trung đăng ký mới tại CES trong 60 ngày kể từ ngày cấp. Mỗi bạn đổi 1 phiếu. Không quy đổi tiền mặt.",
+           "Phiếu học bổng trừ vào học phí khoá Anh – Trung tại CES. Mỗi bạn đổi 1 phiếu. Không quy đổi tiền mặt. Điều kiện chi tiết, ba mẹ hỏi cô ở lớp.", 'chữ học bổng')
+qua = sub1(qua, "CES gửi giấy chứng nhận học bổng qua Zalo trong 5 ngày làm việc sau khi kiểm tra tiến độ.", "Ba mẹ đưa mã phiếu cho cô ở lớp, cô kiểm tra tiến độ học rồi xác nhận học bổng.", 'cổng học bổng')
+# màn Phiếu & quy chế
+r0 = qua.index("<li><b>Sao chỉ đến từ việc học.</b>")
+r1_key = "Nhóm Zalo cuộc thi</a></div>`"
+r1 = qua.index(r1_key) + len(r1_key)
+qua = qua[:r0] + """<li><b>Sao chỉ đến từ việc học.</b> Mỗi ngày học xong +1 ⭐; xem thêm video bài hát, truyện (tối đa 3 mỗi ngày) +1 ⭐ mỗi video.</li>
+      <li><b>Sao đã kiếm không bao giờ bị trừ.</b> Chỉ sao trong ví giảm khi con đổi quà.</li>
+      <li><b>Quà ảo</b> (thú cưng, quái vật, avatar) đổi ngay, không hoàn lại thành sao. Thú cưng không bao giờ ốm hay mất.</li>
+      <li><b>Quà thật</b> 60–180 ⭐: mở khi con học xong 12 ngày, tối đa 2 món. <b>Học bổng</b> 120–220 ⭐: theo số ngày đã học, tối đa 1 phiếu.</li>
+      <li><b>Ba mẹ xác nhận</b> ở Cổng ba mẹ; sao trừ ngay khi tạo phiếu. Ba mẹ đưa mã phiếu cho cô ở lớp, cô kiểm tra tiến độ học rồi trao quà hoặc xác nhận học bổng.</li>
+      <li>Thắc mắc, ba mẹ hỏi cô ở lớp.</li></ol></div>`""" + qua[r1:]
+qua = sub1(qua, """${s.orders.length?'<button class="btn y sm" id="qRefresh" type="button">🔄 Xem trạng thái mới</button>':''}""", "", 'nút xem trạng thái')
+# web nhà tính theo ngày, không theo buổi
+_ngay = re.compile(r'(?<![\wÀ-ỹ])buổi(?![\wÀ-ỹ])')
+qua = _ngay.sub('ngày', qua)
+choi = _ngay.sub('ngày', choi)
 
 choi = sub1(choi, "const QC_HELLO_ZH = '../seedling/tai-nguyen/little-seed/audio/ls_co_huou_zh_014.mp3';", "const QC_HELLO_ZH = '';", 'hello zh')
 choi = sub1(choi, "if (hiN++ % 2) {", "hiN++; if (false) {", 'chào xen kẽ Anh/Trung')
@@ -122,7 +161,6 @@ let curHash = '#/qua';
 function route() {
   if (!app || !app.isConnected) return;
   const m = /^#\/qua(?:\/([\w-]+))?/.exec(curHash); let sub = (m && m[1]) || '';
-  if (sub === 'qua-that' || sub === 'hoc-bong' || sub === 'phieu') sub = '';   // chờ chị duyệt bảng giá
   viewQua(sub);
   try { const sc = app.closest('.screen'); if (sc && sc.scrollIntoView) sc.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); } catch (e) {}
 }
@@ -172,6 +210,14 @@ function pbqClick(e) {
   if (h === '#/hoc') { if (window.PB && PB.goHome) PB.goHome(); return; }
   pbqNav(h);
 }
+/* liên kết nằm trong hộp thoại (gắn vào body, ngoài khung Phòng đổi quà): vẫn đi theo đường dẫn nội bộ, không đổi địa chỉ trang */
+document.addEventListener('click', function (e) {
+  const a = e.target.closest && e.target.closest('.overlay a[href^="#/"]'); if (!a || !app) return;
+  e.preventDefault();
+  const h = a.getAttribute('href');
+  if (h === '#/hoc') { if (window.PB && PB.goHome) PB.goHome(); return; }
+  pbqNav(h);
+}, true);
 window.PBQ = {
   mount(host) {
     app = host; host.classList.add('pbq'); curHash = '#/qua';

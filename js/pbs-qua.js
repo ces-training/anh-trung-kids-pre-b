@@ -70,7 +70,6 @@ let curHash = '#/qua';
 function route() {
   if (!app || !app.isConnected) return;
   const m = /^#\/qua(?:\/([\w-]+))?/.exec(curHash); let sub = (m && m[1]) || '';
-  if (sub === 'qua-that' || sub === 'hoc-bong' || sub === 'phieu') sub = '';   // chờ chị duyệt bảng giá
   viewQua(sub);
   try { const sc = app.closest('.screen'); if (sc && sc.scrollIntoView) sc.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); } catch (e) {}
 }
@@ -85,7 +84,7 @@ function route() {
 const Q_IMG = R_ + 'assets/qua/';
 const Q_RULE = {petAdopt:60, feed:5, play:10, careDay:3, petG:[8,20],
                 egg:40, candy:8, candyDay:3, candyE:2, perLesson:3, monE:[6,18],
-                outfit:30, giftMinLessons:6, giftMax:2};
+                outfit:30, giftMinLessons:12, giftMax:2};
 const PET_SP = {cun:{n:'Cún con'}, meo:{n:'Mèo con'}, gautruc:{n:'Gấu trúc'}};
 const MON_SP = {lua:{n:'Lửa Nhỏ', c:'#E3262E'}, nuoc:{n:'Giọt Nước', c:'#2F9BD6'}, la:{n:'Mầm Lá', c:'#3BB273'}};
 const AVA_CHAR = {bong:'Bông', anna:'Anna', leo:'Leo', xiaomei:'Xiaomei'};
@@ -98,16 +97,16 @@ const AVA_BG = {
   seed:{n:'Thế giới của bé', img:R_+'assets/ui/the_gioi_seed.webp', p:20}};
 const AVA_FR = {none:{n:'Trắng', p:0}, vang:{n:'Vàng', p:15}, cauvong:{n:'Cầu vồng', p:25}, sao:{n:'Sao lấp lánh', p:30}, vuongmien:{n:'Vương miện', p:40}};
 const GIFTS = [
-  {id:'sticker', n:'Bộ sticker hoạt hình', vnd:'5.000đ', p:120}, {id:'tay', n:'Tẩy hình con vật', vnd:'5.000đ', p:120},
-  {id:'but_chi', n:'Bút chì đầu thú', vnd:'5.000đ', p:120},     {id:'kep_toc', n:'Kẹp tóc nơ', vnd:'10.000đ', p:200},
-  {id:'moc_khoa', n:'Móc khoá thú bông', vnd:'10.000đ', p:200}, {id:'so_tay', n:'Sổ tay mini', vnd:'10.000đ', p:200},
-  {id:'dat_nan', n:'Đất nặn 6 màu', vnd:'15.000đ', p:280},      {id:'sap_mau', n:'Sáp màu 12 màu', vnd:'15.000đ', p:280},
-  {id:'xe', n:'Xe kéo trớn mini', vnd:'15.000đ', p:280},        {id:'rubik', n:'Rubik 3x3', vnd:'20.000đ', p:350},
-  {id:'hop_but', n:'Hộp bút hình thú', vnd:'20.000đ', p:350}];
+  {id:'sticker', n:'Bộ sticker hoạt hình', vnd:'5.000đ', p:60}, {id:'tay', n:'Tẩy hình con vật', vnd:'5.000đ', p:60},
+  {id:'but_chi', n:'Bút chì đầu thú', vnd:'5.000đ', p:60},     {id:'kep_toc', n:'Kẹp tóc nơ', vnd:'10.000đ', p:100},
+  {id:'moc_khoa', n:'Móc khoá thú bông', vnd:'10.000đ', p:100}, {id:'so_tay', n:'Sổ tay mini', vnd:'10.000đ', p:100},
+  {id:'dat_nan', n:'Đất nặn 6 màu', vnd:'15.000đ', p:140},      {id:'sap_mau', n:'Sáp màu 12 màu', vnd:'15.000đ', p:140},
+  {id:'xe', n:'Xe kéo trớn mini', vnd:'15.000đ', p:140},        {id:'rubik', n:'Rubik 3x3', vnd:'20.000đ', p:180},
+  {id:'hop_but', n:'Hộp bút hình thú', vnd:'20.000đ', p:180}];
 const HB = [
-  {id:'dong', n:'Học bổng Đồng', p:350, vnd:'300.000đ', les:12, zoom:0, c:'#B8742F'},
-  {id:'bac',  n:'Học bổng Bạc',  p:500, vnd:'600.000đ', les:15, zoom:2, c:'#7D8DA3'},
-  {id:'vang', n:'Học bổng Vàng', p:650, vnd:'1.000.000đ', les:18, zoom:3, c:'#C99A00'}];
+  {id:'dong', n:'Học bổng Đồng', p:120, vnd:'300.000đ', les:24, zoom:0, c:'#B8742F'},
+  {id:'bac',  n:'Học bổng Bạc',  p:170, vnd:'600.000đ', les:40, zoom:0, c:'#7D8DA3'},
+  {id:'vang', n:'Học bổng Vàng', p:220, vnd:'1.000.000đ', les:54, zoom:0, c:'#C99A00'}];
 const Q_ST = {cho:'Chờ cô kiểm tra', duyet:'Đã duyệt', da_trao:'Đã trao', tu_choi:'Không duyệt · đã hoàn sao'};
 
 /* ---------- ví sao ---------- */
@@ -119,7 +118,7 @@ function shop(){
 }
 function qSave(){ shop().t = Date.now(); save(); }
 function qEarned(){ return myPoints() + qZoomSao(); }
-/* Sao từ Lớp Zoom một màn: cô cộng cuối buổi Zoom (tab "Sao Zoom" trên Sheet), web hỏi máy chủ ?action=zoomsao.
+/* Sao từ Lớp Zoom một màn: cô cộng cuối ngày Zoom (tab "Sao Zoom" trên Sheet), web hỏi máy chủ ?action=zoomsao.
    Chỉ cộng vào ví (Phòng đổi quà), không cộng vào Xếp hạng. Máy chủ chưa lên v16 thì trả bảng vàng, không có trường sao: coi như 0. */
 function qZoomSao(){ const z=lsGet('lle3-zoomsao',null); return (z && KID && KID.id && z.id===KID.id && !DEMO && !TEACHER) ? (+z.n||0) : 0; }
 let qZoomT=0;
@@ -172,7 +171,7 @@ function parentGate(title, detail, ok){
     <h3>👨‍👩‍👧 Cổng ba mẹ</h3><p class="q-gate-what"><b>${esc(title)}</b><br>${detail}</p>
     <p>Ba mẹ trả lời để xác nhận: <b class="q-gate-q">${a} × ${b} = ?</b></p>
     <div class="row"><input class="q-gate-in" type="number" inputmode="numeric" aria-label="Kết quả"><button class="btn g" id="qGateOk">Xác nhận</button></div>
-    <small class="q-gate-note">Sao được trừ ngay để giữ chỗ. Nếu CES không duyệt, sao được hoàn đủ vào ví.</small></div>`;
+    <small class="q-gate-note">Sao được trừ ngay khi tạo phiếu. Ba mẹ đưa mã phiếu cho cô ở lớp để nhận.</small></div>`;
   document.body.appendChild(ov);
   const close=()=>ov.remove(), inp=ov.querySelector('input');
   ov.querySelector('.pp-x').onclick=close; ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
@@ -183,7 +182,6 @@ function parentGate(title, detail, ok){
 function qCanReal(){
   if(DEMO){ demoGate('qua'); return false; }
   if(TEACHER){ toast('Chế độ giáo viên chỉ xem thử, không đổi quà thật và học bổng.'); return false; }
-  if(!KID || KID.temp){ toast('Ba mẹ nhập mã PIN do CES cấp để đổi quà thật nhé.'); askProfile(KID&&KID.group||'', route); return false; }
   return true;
 }
 function qCode(prefix){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return prefix+'-'+s; }
@@ -196,13 +194,13 @@ function qOrder(kind, item){
       cost:item.p, earned:qEarned(), spent:s.spent, lessons:qLessons(), zooms:qZooms()});
     try{ fetch(SCORE_API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{}); }catch(e){}
   }
-  route(); sfx.win(); confetti(24); hdSay('Cảm ơn ba mẹ. Cô đã nhận phiếu, cô sẽ kiểm tra và báo ba mẹ qua Zalo nhé.');
+  route(); sfx.win(); confetti(24); hdSay('Cảm ơn ba mẹ. Ba mẹ đưa mã phiếu cho cô ở lớp nhé.');
   const ov=document.createElement('div'); ov.className='overlay pp';
   ov.innerHTML=`<div class="modal pp-box q-done" role="dialog"><button class="pp-x" aria-label="Đóng">✕</button>
     <img src="${kind==='hb'?Q_IMG+'hocbong.webp':Q_IMG+'gift_'+item.id+'.webp'}" alt="">
     <h3>Đã tạo phiếu ${o.code}</h3><p><b>${esc(item.n)}</b> · ${item.p} ⭐</p>
-    <p>CES kiểm tra tiến độ học của con trong 3 ngày làm việc rồi báo ba mẹ qua Zalo. Ba mẹ có thể chụp màn hình phiếu này gửi vào nhóm Zalo của cuộc thi.</p>
-    <div class="row"><a class="btn g" href="${ZALO_LINK}" target="_blank" rel="noopener">📤 Mở nhóm Zalo</a><a class="btn y" href="#/qua/phieu">🧾 Phiếu của con</a></div></div>`;
+    <p>Ba mẹ đưa mã phiếu này cho cô ở lớp (hoặc chụp màn hình gửi cô). Cô kiểm tra tiến độ học của con rồi trao quà.</p>
+    <div class="row"><a class="btn y" href="#/qua/phieu">🧾 Phiếu của con</a></div></div>`;
   document.body.appendChild(ov);
   const close=()=>ov.remove(); ov.querySelector('.pp-x').onclick=close; ov.addEventListener('click',e=>{ if(e.target===ov||e.target.closest('a')) close(); });
 }
@@ -253,9 +251,9 @@ function viewQua(sub){
       ${hubTile({href:'#/qua/thu-cung', img:p?petImg(p):Q_IMG+'pet_cun_2.webp', size:'auto 86%', pos:'50% 90%', bg:'#E3F5D2', c:'#3BB273', t:'Nuôi thú cưng', sub:p?`${PET_SP[p.sp].n} · ${petStageName(p)}`:'Nhận nuôi miễn phí 1 bạn', badge:p?'':'Miễn phí'})}
       ${hubTile({href:'#/qua/quai-vat', img:m?monImg(m):Q_IMG+'mon_lua_2.webp', size:'auto 86%', pos:'50% 90%', bg:'#EDE4FF', c:'#7B5CD6', t:'Nuôi quái vật', sub:m?`${MON_SP[m.sp].n} · ${monStageName(m)}`:`Trứng ${Q_RULE.egg} ⭐ · lớn lên khi con học`})}
       ${hubTile({href:'#/qua/avatar', img:avaSrc(), size:'auto 92%', pos:'50% 100%', bg:'#FFE4EC', c:'#E3487A', t:'Avatar của con', sub:'Trang phục · nền · khung'})}
-      ${hubTile({soon:true, href:'#/qua/qua-that', img:Q_IMG+'gift_rubik.webp', size:'auto 70%', pos:'50% 60%', bg:'#FFF1CC', c:'#F28C00', t:'Quà thật', sub:'Quà 5.000–20.000đ · 120–350 ⭐'})}
-      ${hubTile({soon:true, href:'#/qua/hoc-bong', img:Q_IMG+'hocbong.webp', size:'auto 76%', pos:'50% 60%', bg:'#FFF8E1', c:'#C99A00', t:'Học bổng', sub:'Khoá học Anh – Trung tại CES'})}
-      ${hubTile({soon:true, href:'#/qua/phieu', img:Q_IMG+'gift_so_tay.webp', size:'auto 70%', pos:'50% 60%', bg:'#E4F0FF', c:'#2F6FD6', t:'Phiếu & quy chế', sub:s.orders.length?`${s.orders.length} phiếu của con`:'Cách đổi sao'})}
+      ${hubTile({href:'#/qua/qua-that', img:Q_IMG+'gift_rubik.webp', size:'auto 70%', pos:'50% 60%', bg:'#FFF1CC', c:'#F28C00', t:'Quà thật', sub:'Quà 5.000–20.000đ · 120–350 ⭐'})}
+      ${hubTile({href:'#/qua/hoc-bong', img:Q_IMG+'hocbong.webp', size:'auto 76%', pos:'50% 60%', bg:'#FFF8E1', c:'#C99A00', t:'Học bổng', sub:'Khoá học Anh – Trung tại CES'})}
+      ${hubTile({href:'#/qua/phieu', img:Q_IMG+'gift_so_tay.webp', size:'auto 70%', pos:'50% 60%', bg:'#E4F0FF', c:'#2F6FD6', t:'Phiếu & quy chế', sub:s.orders.length?`${s.orders.length} phiếu của con`:'Cách đổi sao'})}
     </div></div>`;
   qSay('hub', 'Chào mừng con đến Phòng đổi quà! Con dùng sao kiếm được khi học để nuôi thú cưng, nuôi quái vật, chọn trang phục, hoặc đổi quà thật.');
   qSyncOrders();
@@ -331,23 +329,23 @@ function viewMons(){
     const lo=st<=1?0:(st===2?Q_RULE.monE[0]:Q_RULE.monE[1]), hi=st<=1?Q_RULE.monE[0]:Q_RULE.monE[1];
     stage=`<div class="q-stage" style="background-image:url('${Q_IMG}bg_quai.webp')">
       <div class="q-plate" style="--pc:${MON_SP[m.sp].c}"><b>${MON_SP[m.sp].n}</b><span>${monStageName(m)}</span></div>
-      <div class="q-meters">${st===0?`<div class="q-mood">🥚 Con học xong 1 buổi thì trứng nở!</div>`
-        :`<div class="q-meter"><small>Năng lượng ${e}</small><i><u style="width:${st===3?100:Math.round((e-lo)/(hi-lo)*100)}%"></u></i></div><div class="q-mood">⚡ Mỗi buổi học xong +${Q_RULE.perLesson}</div>`}</div>
+      <div class="q-meters">${st===0?`<div class="q-mood">🥚 Con học xong 1 ngày thì trứng nở!</div>`
+        :`<div class="q-meter"><small>Năng lượng ${e}</small><i><u style="width:${st===3?100:Math.round((e-lo)/(hi-lo)*100)}%"></u></i></div><div class="q-mood">⚡ Mỗi ngày học xong +${Q_RULE.perLesson}</div>`}</div>
       <img class="q-crit mon s${st} ${st===0?'egg':''}" id="qCrit" src="${monImg(m)}" alt="${MON_SP[m.sp].n}">
       <div class="q-acts"><button class="q-act" id="qCandy" type="button" ${st===0?'disabled':''}>🍬<b>Kẹo năng lượng</b><span>${Q_RULE.candy} ⭐ · +${Q_RULE.candyE}</span></button>
-        <a class="q-act learn" href="#/hoc">📚<b>Đi học</b><span>+${Q_RULE.perLesson} mỗi buổi</span></a></div>
+        <a class="q-act learn" href="#/hoc">📚<b>Đi học</b><span>+${Q_RULE.perLesson} mỗi ngày</span></a></div>
       <div class="q-care">${st===0?'Trứng đang được ấp…':`Kẹo hôm nay: ${cd}/${Q_RULE.candyDay}`}</div></div>`;
   } else {
-    stage=`<div class="q-stage empty" style="background-image:url('${Q_IMG}bg_quai.webp')"><div class="q-empty">🥚 Con chọn một quả trứng bên phải nhé!<br><small>Học xong 1 buổi là trứng nở, càng học quái vật càng lớn.</small></div></div>`;
+    stage=`<div class="q-stage empty" style="background-image:url('${Q_IMG}bg_quai.webp')"><div class="q-empty">🥚 Con chọn một quả trứng bên phải nhé!<br><small>Học xong 1 ngày là trứng nở, càng học quái vật càng lớn.</small></div></div>`;
   }
   qFrame('👾 Nuôi quái vật', `${stage}<div class="q-side"><h4>Trứng quái vật</h4><div class="q-cards">${list}</div>
-    <p class="q-hint">Quái vật lớn lên khi con học: mỗi buổi học xong +${Q_RULE.perLesson} năng lượng. Đủ ${Q_RULE.monE[0]} năng lượng quái vật lớn, đủ ${Q_RULE.monE[1]} năng lượng quái vật tiến hoá.</p></div>`, 'qmon');
+    <p class="q-hint">Quái vật lớn lên khi con học: mỗi ngày học xong +${Q_RULE.perLesson} năng lượng. Đủ ${Q_RULE.monE[0]} năng lượng quái vật lớn, đủ ${Q_RULE.monE[1]} năng lượng quái vật tiến hoá.</p></div>`, 'qmon');
   app.querySelectorAll('.q-card').forEach(b=>b.onclick=()=>{
     const sp=b.dataset.sp, k=+b.dataset.k;
     if(k>=0){ s.monSel=k; qSave(); sfx.pop(); return viewMons(); }
     if(!qSpend(Q_RULE.egg)) return;
     s.mons.push({sp, g:qGroup(), base:qLessons(), c:0, d:'', n:0}); s.monSel=s.mons.length-1; qSave(); confetti(12);
-    toast(`Con đã nhận trứng ${MON_SP[sp].n}! 🥚`); viewMons(); hdSay('Mỗi buổi con học xong, quái vật của con lại lớn thêm.');
+    toast(`Con đã nhận trứng ${MON_SP[sp].n}! 🥚`); viewMons(); hdSay('Mỗi ngày con học xong, quái vật của con lại lớn thêm.');
   });
   const cb=document.getElementById('qCandy');
   if(m && cb) cb.onclick=()=>{
@@ -358,7 +356,7 @@ function viewMons(){
     if(monStage(m)>before) setTimeout(()=>{ sfx.win(); confetti(30); hdSay('Hoan hô! Bạn ấy lớn lên rồi!'); viewMons(); }, 700);
     else setTimeout(viewMons, 900);
   };
-  qSay('mon', s.mons.length?'Mỗi buổi con học xong, quái vật của con lại lớn thêm.':'Con chọn một quả trứng quái vật. Con học xong một buổi thì trứng sẽ nở!');
+  qSay('mon', s.mons.length?'Mỗi ngày con học xong, quái vật của con lại lớn thêm.':'Con chọn một quả trứng quái vật. Con học xong một ngày thì trứng sẽ nở!');
 }
 
 /* ---------- avatar: thử đồ trước, thích thì đổi ---------- */
@@ -415,15 +413,15 @@ function viewGifts(){
   const cards=GIFTS.map(g=>`<button class="q-card gift ${w>=g.p&&open&&used<Q_RULE.giftMax?'can':''}" data-id="${g.id}" type="button">
       <img src="${Q_IMG}gift_${g.id}.webp" alt=""><b>${g.n}</b><small>Giá tham khảo ${g.vnd}</small><span class="q-price">${g.p} ⭐</span></button>`).join('');
   qFrame('🎁 Quà thật', `<div class="q-gifts"><div class="q-cond">
-      <span class="${open?'ok':''}">${open?'✅':'🔒'} Học xong ${Math.min(les,Q_RULE.giftMinLessons)}/${Q_RULE.giftMinLessons} buổi</span>
+      <span class="${open?'ok':''}">${open?'✅':'🔒'} Học xong ${Math.min(les,Q_RULE.giftMinLessons)}/${Q_RULE.giftMinLessons} ngày</span>
       <span class="${used<Q_RULE.giftMax?'ok':''}">🎁 Đã đổi ${used}/${Q_RULE.giftMax} món</span>
-      <span>👨‍👩‍👧 Ba mẹ xác nhận · CES kiểm tra rồi trao quà</span></div>
+      <span>👨‍👩‍👧 Ba mẹ xác nhận · cô kiểm tra rồi trao quà</span></div>
     <div class="q-cards gifts">${cards}</div></div>`, 'qgift');
   app.querySelectorAll('.q-card').forEach(b=>b.onclick=()=>{
     const g=GIFTS.find(x=>x.id===b.dataset.id); sfx.pop();
     if(!qCanReal()) return;
-    if(!open){ sfx.no(); return toast(`Con học xong ${Q_RULE.giftMinLessons} buổi (1 chặng) thì đổi được quà thật nhé! Con đã học ${les} buổi.`); }
-    if(used>=Q_RULE.giftMax){ sfx.no(); return toast(`Mỗi bạn đổi tối đa ${Q_RULE.giftMax} món quà thật trong cuộc thi.`); }
+    if(!open){ sfx.no(); return toast(`Con học xong ${Q_RULE.giftMinLessons} ngày thì đổi được quà thật nhé! Con đã học ${les} ngày.`); }
+    if(used>=Q_RULE.giftMax){ sfx.no(); return toast(`Mỗi bạn đổi tối đa ${Q_RULE.giftMax} món quà thật trong khoá học.`); }
     if(qWallet()<g.p) return qNoStars(g.p);
     parentGate(g.n, `${g.p} ⭐ · giá tham khảo ${g.vnd}. Mẫu thật có thể khác hình minh hoạ.`, ()=>qOrder('gift', g));
   });
@@ -436,20 +434,20 @@ function viewHB(){
   const cards=HB.map(h=>{ const okL=les>=h.les, okZ=zo>=h.zoom, okS=w>=h.p, can=okL&&okZ&&okS&&!has;
     return `<div class="q-hb ${can?'can':''}" style="--hc:${h.c}"><img src="${Q_IMG}hocbong.webp" alt="">
       <h4>${h.n}</h4><div class="q-hb-v">${h.vnd}</div>
-      <ul><li class="${okL?'ok':''}">${okL?'✅':'⬜'} Học xong ${h.les} buổi <small>(${les}/${h.les})</small></li>
-        ${h.zoom?`<li class="${okZ?'ok':''}">${okZ?'✅':'⬜'} Tham gia ${h.zoom} buổi Zoom <small>(${zo}/${h.zoom})</small></li>`:''}
+      <ul><li class="${okL?'ok':''}">${okL?'✅':'⬜'} Học xong ${h.les} ngày <small>(${les}/${h.les})</small></li>
+        ${h.zoom?`<li class="${okZ?'ok':''}">${okZ?'✅':'⬜'} Tham gia ${h.zoom} ngày Zoom <small>(${zo}/${h.zoom})</small></li>`:''}
         <li class="${okS?'ok':''}">${okS?'✅':'⬜'} ${h.p} ⭐ trong ví <small>(${w}/${h.p})</small></li></ul>
       <div class="q-hb-bar"><i style="width:${Math.min(100,Math.round(w/h.p*100))}%"></i></div>
       <button class="btn ${can?'g':'y'}" data-id="${h.id}" type="button">${has?'Đã đổi học bổng':(can?'Đổi học bổng':'Cố lên con!')}</button></div>`; }).join('');
   qFrame('🎓 Học bổng', `<div class="q-hbwrap"><div class="q-hbs">${cards}</div>
-    <p class="q-hint">Phiếu học bổng trừ vào học phí khoá Anh – Trung đăng ký mới tại CES trong 60 ngày kể từ ngày cấp. Mỗi bạn đổi 1 phiếu. Không quy đổi tiền mặt.</p></div>`, 'qhb');
+    <p class="q-hint">Phiếu học bổng trừ vào học phí khoá Anh – Trung tại CES. Mỗi bạn đổi 1 phiếu. Không quy đổi tiền mặt. Điều kiện chi tiết, ba mẹ hỏi cô ở lớp.</p></div>`, 'qhb');
   app.querySelectorAll('.q-hb button').forEach(b=>b.onclick=()=>{
     const h=HB.find(x=>x.id===b.dataset.id); sfx.pop();
     if(!qCanReal()) return;
     if(has){ return toast('Mỗi bạn đổi được 1 phiếu học bổng. Con xem phiếu ở mục Phiếu & quy chế nhé.'); }
-    if(les<h.les || zo<h.zoom){ sfx.no(); return toast(`Con cần học xong ${h.les} buổi${h.zoom?` và ${h.zoom} buổi Zoom`:''} để đổi ${h.n}.`); }
+    if(les<h.les || zo<h.zoom){ sfx.no(); return toast(`Con cần học xong ${h.les} ngày${h.zoom?` và ${h.zoom} ngày Zoom`:''} để đổi ${h.n}.`); }
     if(qWallet()<h.p) return qNoStars(h.p);
-    parentGate(h.n+' – '+h.vnd, `${h.p} ⭐. CES gửi giấy chứng nhận học bổng qua Zalo trong 5 ngày làm việc sau khi kiểm tra tiến độ.`, ()=>qOrder('hb', h));
+    parentGate(h.n+' – '+h.vnd, `${h.p} ⭐. Ba mẹ đưa mã phiếu cho cô ở lớp, cô kiểm tra tiến độ học rồi xác nhận học bổng.`, ()=>qOrder('hb', h));
   });
   qSay('hb', 'Học bổng dành cho bạn chăm học. Con gọi ba mẹ cùng xem nhé!');
 }
@@ -461,15 +459,14 @@ function viewOrders(){
       <span><b>${esc(o.n)}</b><small>${o.code} · ${new Date(o.at).toLocaleDateString('vi-VN')} · ${o.p} ⭐</small>${o.note?`<small>${esc(o.note)}</small>`:''}</span>
       <em>${Q_ST[o.st]||o.st}</em></li>`).join(''):'<li class="q-ord none">Con chưa có phiếu nào. Quà thật và học bổng sẽ hiện ở đây.</li>';
   qFrame('🧾 Phiếu & quy chế', `<div class="q-ords"><h4>Phiếu của con</h4><ul>${rows}</ul>
-      ${s.orders.length?'<button class="btn y sm" id="qRefresh" type="button">🔄 Xem trạng thái mới</button>':''}</div>
+      </div>
     <div class="q-rules"><h4>Quy chế đổi sao (tóm tắt)</h4><ol>
-      <li><b>Sao chỉ đến từ việc học.</b> Mỗi buổi làm đủ khoảng 30 ⭐; sao buổi Zoom, buổi Tổng kết và clip do cô cộng sau khi cô xem.</li>
-      <li><b>Đổi quà không làm tụt hạng.</b> Bảng vàng tính tổng sao đã kiếm; chỉ sao trong ví bị trừ.</li>
+      <li><b>Sao chỉ đến từ việc học.</b> Mỗi ngày học xong +1 ⭐; xem thêm video bài hát, truyện (tối đa 3 mỗi ngày) +1 ⭐ mỗi video.</li>
+      <li><b>Sao đã kiếm không bao giờ bị trừ.</b> Chỉ sao trong ví giảm khi con đổi quà.</li>
       <li><b>Quà ảo</b> (thú cưng, quái vật, avatar) đổi ngay, không hoàn lại thành sao. Thú cưng không bao giờ ốm hay mất.</li>
-      <li><b>Quà thật</b> 120–350 ⭐: mở khi con học xong 6 buổi, tối đa 2 món. <b>Học bổng</b> 350–650 ⭐: theo số buổi đã học, tối đa 1 phiếu.</li>
-      <li><b>Ba mẹ xác nhận</b> ở Cổng ba mẹ; CES kiểm tra tiến độ trong 3 ngày làm việc. Phiếu không duyệt được hoàn đủ sao.</li>
-      <li>Phòng đổi quà mở đến hết 7 ngày sau Chung kết. Thắc mắc, ba mẹ nhắn nhóm Zalo của cuộc thi.</li></ol>
-      <a class="btn g sm" href="${ZALO_LINK}" target="_blank" rel="noopener">📤 Nhóm Zalo cuộc thi</a></div>`, 'qord');
+      <li><b>Quà thật</b> 60–180 ⭐: mở khi con học xong 12 ngày, tối đa 2 món. <b>Học bổng</b> 120–220 ⭐: theo số ngày đã học, tối đa 1 phiếu.</li>
+      <li><b>Ba mẹ xác nhận</b> ở Cổng ba mẹ; sao trừ ngay khi tạo phiếu. Ba mẹ đưa mã phiếu cho cô ở lớp, cô kiểm tra tiến độ học rồi trao quà hoặc xác nhận học bổng.</li>
+      <li>Thắc mắc, ba mẹ hỏi cô ở lớp.</li></ol></div>`, 'qord');
   const r=document.getElementById('qRefresh'); if(r) r.onclick=()=>{ sfx.pop(); toast('Đang xem trạng thái…'); qSyncOrders(true); };
 }
 
@@ -477,11 +474,11 @@ function viewOrders(){
 /* =====================================================================
    PHÒNG ĐỔI QUÀ · CHƠI THẬT (chị chốt 25/11/2026, kịch bản "Phòng đổi quà mới – Cuộc thi mùa 3")
    Nạp SAU qua.js: các hàm cùng tên ở đây thay hàm cũ (viewPets, viewMons, qEarned, qLessons, monStage…).
-   - Sao và số buổi CỘNG QUA MỌI CHẶNG: mỗi chặng ghi vào P._earn[chặng], P._les[chặng] (qcMark, gọi trong save()).
+   - Sao và số ngày CỘNG QUA MỌI CHẶNG: mỗi chặng ghi vào P._earn[chặng], P._les[chặng] (qcMark, gọi trong save()).
      Sang chặng mới, sao đã kiếm ở chặng trước vẫn trong ví; quái vật không quay về trứng.
    - Thú cưng: chạm đầu / bụng / vuốt; cho ăn kéo thả (mỗi ngày thèm 1 món); Chơi cùng = 1 trong 3 trò
      (Ném bóng · Trốn tìm · Đố từ); chơi xong có ảnh vào Album (tối đa 30 ảnh, tải về được).
-   - Quái vật: trứng nứt dần (3 buổi học thì nở), cảnh nở + đặt tên; Luyện chiêu bằng giọng (1 lượt/ngày,
+   - Quái vật: trứng nứt dần (3 ngày học thì nở), cảnh nở + đặt tên; Luyện chiêu bằng giọng (1 lượt/ngày,
      chỉ đo độ to, KHÔNG ghi âm, không gửi tiếng đi đâu); Rồng trùm cuối chặng (mở từ ngày Tổng kết), 7 huy hiệu.
    - Từ vựng cho Đố từ, Luyện chiêu, Rồng trùm lấy từ bài con đã học (qua-tu.js, sinh bằng cong-cu/tao_tu_qua.js),
      không thêm chữ Trung mới.
@@ -507,7 +504,7 @@ const QC_SHOT = { lua: '🔥', nuoc: '💧', la: '🍃' };
 const QC_TEN = { lua: ['Lửa Nhỏ', 'Bé Lửa', 'Đốm Đỏ'], nuoc: ['Giọt Nước', 'Bé Mây', 'Tí Xanh'], la: ['Mầm Lá', 'Bé Mầm', 'Lá Non'] };
 const QC_HELLO_ZH = '';   // 你好 (bài Seedling ngày 1)
 
-/* ---------- sao và số buổi qua mọi chặng ---------- */
+/* ---------- sao và số ngày qua mọi chặng ---------- */
 function qcMark() {
   if (!P || typeof P !== 'object') return;
   P._earn = P._earn || {}; P._les = P._les || {};
@@ -809,7 +806,7 @@ function qcDownload(ph) {
 }
 
 /* =====================================================================
-   QUÁI VẬT: trứng nứt 3 buổi thì nở · luyện chiêu · rồng trùm cuối chặng
+   QUÁI VẬT: trứng nứt 3 ngày thì nở · luyện chiêu · rồng trùm cuối chặng
    ===================================================================== */
 function monSince(m) { return Math.max(0, qLessons() - m.base); }
 function monEnergy(m) { const k = monSince(m); return k >= QC.hatch ? Q_RULE.perLesson * (k - QC.hatch) + (m.c || 0) : 0; }
@@ -832,36 +829,36 @@ function viewMons() {
     const lo = st <= 1 ? 0 : (st === 2 ? Q_RULE.monE[0] : Q_RULE.monE[1]), hi = st <= 1 ? Q_RULE.monE[0] : Q_RULE.monE[1];
     const chieuOk = st > 0 && m.lc !== qToday(), bossShow = st > 0 && qcBossOpen() && !qcBossWon(CHANG);
     const acts = st === 0
-      ? `<span></span><a class="q-act learn" href="#/hoc">📚<b>Đi học</b><span>+1 vết nứt mỗi buổi</span></a>`
+      ? `<span></span><a class="q-act learn" href="#/hoc">📚<b>Đi học</b><span>+1 vết nứt mỗi ngày</span></a>`
       : `<button class="q-act" id="qCandy" type="button">🍬<b>Kẹo</b><span>${Q_RULE.candy} ⭐ · +${Q_RULE.candyE}</span></button>
          <button class="q-act pc-chieu" id="qChieu" type="button" ${chieuOk ? '' : 'disabled'}>🎤<b>Luyện chiêu</b><span>${chieuOk ? 'Miễn phí · 1 lượt/ngày' : 'Mai luyện tiếp'}</span></button>
-         ${bossShow ? `<button class="q-act pc-boss" id="qBoss" type="button">🐉<b>Rồng trùm</b><span>Chặng ${CHANG}</span></button>` : `<a class="q-act learn" href="#/hoc">📚<b>Đi học</b><span>+${Q_RULE.perLesson} mỗi buổi</span></a>`}`;
+         ${bossShow ? `<button class="q-act pc-boss" id="qBoss" type="button">🐉<b>Rồng trùm</b><span>Chặng ${CHANG}</span></button>` : `<a class="q-act learn" href="#/hoc">📚<b>Đi học</b><span>+${Q_RULE.perLesson} mỗi ngày</span></a>`}`;
     stage = `<div class="q-stage pc-stage" id="pcStage" style="background-image:url('${Q_IMG}bg_quai.webp')">
       <div class="q-plate" style="--pc:${MON_SP[m.sp].c}"><b>${esc(qcMonName(m))}</b><span>${monStageName(m)}${m.ten ? ' · ' + MON_SP[m.sp].n : ''}</span></div>
-      <div class="q-meters">${st === 0 ? `<div class="q-mood">🥚 Còn ${QC.hatch - since} buổi học nữa trứng nở!</div>`
-        : `<div class="q-meter"><small>Năng lượng ${e}</small><i><u style="width:${st === 3 ? 100 : Math.round((e - lo) / (hi - lo) * 100)}%"></u></i></div><div class="q-mood">⚡ Học xong 1 buổi +${Q_RULE.perLesson}</div>`}</div>
+      <div class="q-meters">${st === 0 ? `<div class="q-mood">🥚 Còn ${QC.hatch - since} ngày học nữa trứng nở!</div>`
+        : `<div class="q-meter"><small>Năng lượng ${e}</small><i><u style="width:${st === 3 ? 100 : Math.round((e - lo) / (hi - lo) * 100)}%"></u></i></div><div class="q-mood">⚡ Học xong 1 ngày +${Q_RULE.perLesson}</div>`}</div>
       <div class="pc-pet mon s${st}" id="pcPet"><img src="${monImg(m)}" alt="${esc(qcMonName(m))}" draggable="false" class="${st === 0 ? 'egg' : ''}">${st === 0 ? `<svg class="pc-crack n${Math.min(2, since)}" viewBox="0 0 100 120" aria-hidden="true"><path class="k1" d="M46 34 L52 42 L47 49 L54 57 L50 63"/><path class="k2" d="M60 66 L55 73 L62 79 L57 87 L63 94"/></svg>` : ''}</div>
       <div class="q-acts">${acts}</div>
       <div class="q-care">${st === 0 ? '👆 Chạm vào trứng xem nào!' : `Kẹo hôm nay: ${cd}/${Q_RULE.candyDay}`}</div></div>`;
   } else {
-    stage = `<div class="q-stage empty" style="background-image:url('${Q_IMG}bg_quai.webp')"><div class="q-empty">🥚 Con chọn một quả trứng bên phải nhé!<br><small>Học xong ${QC.hatch} buổi là trứng nở, càng học quái vật càng lớn.</small></div></div>`;
+    stage = `<div class="q-stage empty" style="background-image:url('${Q_IMG}bg_quai.webp')"><div class="q-empty">🥚 Con chọn một quả trứng bên phải nhé!<br><small>Học xong ${QC.hatch} ngày là trứng nở, càng học quái vật càng lớn.</small></div></div>`;
   }
   qFrame('👾 Nuôi quái vật', `${stage}<div class="q-side"><h4>Trứng quái vật</h4><div class="q-cards">${list}</div>
     <h4 class="pc-bh">Huy hiệu Rồng trùm</h4><div class="pc-badges">${badges}</div>
-    <p class="q-hint">Mỗi buổi học xong: trứng thêm 1 vết nứt (${QC.hatch} vết thì nở), quái vật +${Q_RULE.perLesson} năng lượng. Luyện chiêu mỗi ngày +1 năng lượng mỗi từ nói to. Cuối mỗi chặng đánh Rồng trùm để lấy huy hiệu, +${QC.bossE} năng lượng.</p></div>`, 'qmon');
+    <p class="q-hint">Mỗi ngày học xong: trứng thêm 1 vết nứt (${QC.hatch} vết thì nở), quái vật +${Q_RULE.perLesson} năng lượng. Luyện chiêu mỗi ngày +1 năng lượng mỗi từ nói to. Cuối mỗi chặng đánh Rồng trùm để lấy huy hiệu, +${QC.bossE} năng lượng.</p></div>`, 'qmon');
   app.querySelectorAll('.q-card').forEach(b => b.onclick = () => {
     const sp = b.dataset.sp, k = +b.dataset.k;
     if (k >= 0) { s.monSel = k; qSave(); sfx.pop(); return viewMons(); }
     if (!qSpend(Q_RULE.egg)) return;
     s.mons.push({ sp, g: qGroup(), base: qLessons(), c: 0, d: '', n: 0 }); s.monSel = s.mons.length - 1; qSave(); confetti(12);
-    toast(`Con đã nhận trứng ${MON_SP[sp].n}! 🥚`); viewMons(); hdSay('Mỗi buổi con học xong, trứng lại nứt thêm một chút.');
+    toast(`Con đã nhận trứng ${MON_SP[sp].n}! 🥚`); viewMons(); hdSay('Mỗi ngày con học xong, trứng lại nứt thêm một chút.');
   });
-  if (!m) { qSay('mon', 'Con chọn một quả trứng quái vật. Con học xong ba buổi thì trứng sẽ nở!'); return; }
+  if (!m) { qSay('mon', 'Con chọn một quả trứng quái vật. Con học xong ba ngày thì trứng sẽ nở!'); return; }
   const st = monStage(m), stage2 = document.getElementById('pcStage'), box = document.getElementById('pcPet');
   if (st > 0 && !m.seen) { qcHatch(m); return; }
   box.onclick = () => {
     const img = box.querySelector('img');
-    if (st === 0) { qcSfx.knock(); qcFx(img, 'r-knock', 700); qcBubble(stage2, `Cốc cốc! Học thêm ${QC.hatch - monSince(m)} buổi nữa là tớ ra!`); }
+    if (st === 0) { qcSfx.knock(); qcFx(img, 'r-knock', 700); qcBubble(stage2, `Cốc cốc! Học thêm ${QC.hatch - monSince(m)} ngày nữa là tớ ra!`); }
     else { qcFx(img, 'r-jump', 700); qFloat(box, QC_SHOT[m.sp]); qcSfx.zap(); qcBubble(stage2, qcPick(['Tớ sẵn sàng rồi! 💪', 'Mình luyện chiêu đi!', 'Rồng trùm đâu rồi?'])); }
   };
   const cb = document.getElementById('qCandy');
@@ -908,7 +905,7 @@ async function qcMicOpen() {
 function qcMicClose() { if (!qcMic) return; try { qcMic.stream.getTracks().forEach(t => t.stop()); qcMic.ctx.close(); } catch (e) {} qcMic = null; }
 function qcLevel() { const m = qcMic; if (!m) return 0; m.an.getByteTimeDomainData(m.buf); let s = 0; for (const v of m.buf) { const d = (v - 128) / 128; s += d * d; } return Math.sqrt(s / m.buf.length); }
 function qcChieu(m) {
-  const pool = qcPool(); if (pool.length < 3) { toast('Con học thêm vài buổi để có từ luyện chiêu nhé!'); return; }
+  const pool = qcPool(); if (pool.length < 3) { toast('Con học thêm vài ngày để có từ luyện chiêu nhé!'); return; }
   const words = qcShuffle(pool).slice(0, QC.chieu); let k = 0, gained = 0, mic = null;
   const ov = document.createElement('div'); ov.className = 'overlay pp pc-chieu-ov';
   ov.innerHTML = `<div class="modal pc-ch-box" role="dialog" aria-label="Luyện chiêu"><button class="pp-x" aria-label="Đóng">✕</button>
@@ -1053,6 +1050,14 @@ function pbqClick(e) {
   if (h === '#/hoc') { if (window.PB && PB.goHome) PB.goHome(); return; }
   pbqNav(h);
 }
+/* liên kết nằm trong hộp thoại (gắn vào body, ngoài khung Phòng đổi quà): vẫn đi theo đường dẫn nội bộ, không đổi địa chỉ trang */
+document.addEventListener('click', function (e) {
+  const a = e.target.closest && e.target.closest('.overlay a[href^="#/"]'); if (!a || !app) return;
+  e.preventDefault();
+  const h = a.getAttribute('href');
+  if (h === '#/hoc') { if (window.PB && PB.goHome) PB.goHome(); return; }
+  pbqNav(h);
+}, true);
 window.PBQ = {
   mount(host) {
     app = host; host.classList.add('pbq'); curHash = '#/qua';
