@@ -113,6 +113,16 @@
     }
     return PB.speakTTS(text, o);
   };
+  /* Câu điền chỗ trống: full = câu gốc đầy đủ, blanked = câu có "…" thay từ bị che.
+     Có đoạn giọng thật đã cắt (PB.unit.cloze[khoá câu gốc] = {pre, post}) thì phát: trước, tiếng ting, sau. Thiếu hoặc lỗi thì giọng máy đọc cả câu có chỗ trống. */
+  PB.speakCloze = function (full, blanked) {
+    var map = PB.unit && PB.unit.cloze, ent = map && map[normKey(full)];
+    if (!ent || !(ent.pre || ent.post)) return PB.speakTTS(blanked);
+    var seq = [ent.pre, 'pre-b/o/clips/ting_cloze.mp3', ent.post].filter(Boolean), myRun = PB.run;
+    return seq.reduce(function (p, f) {
+      return p.then(function (ok) { return (ok === false || myRun !== PB.run) ? ok : playFile(PB.mediaUrl(f)); });
+    }, Promise.resolve(true)).then(function (ok) { return ok === false ? PB.speakTTS(blanked) : undefined; });
+  };
   /* Nạp API khung YouTube một lần. Trả true khi dùng được; false khi bị chặn (khung xem trước của Claude chặn script ngoài) hoặc quá 5 giây. */
   var ytApi = null;
   PB.ytLoad = function () {

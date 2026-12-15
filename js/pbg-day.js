@@ -128,10 +128,10 @@
         var pg = ps[m], ln = pg.lines[pg.lines.length - 1], hit = uw.filter(function (x) { return new RegExp('\\b' + x.w + '\\b', 'i').test(ln.text); }).sort(function (x, y) { return y.w.length - x.w.length; })[0];
         var v3 = await showPage(pg); if (!hit) { await playPage(pg, v3); continue; }
         var txt = ln.text.replace(new RegExp('\\b' + hit.w + '\\b', 'i'), '___'); v3.boxes[v3.boxes.length - 1].lastChild.textContent = ' ' + txt;
-        await PB.speakTTS(txt.replace('___', '…')); if (!ctx.alive()) return;
+        await PB.speakCloze(ln.text, txt.replace('___', '…')); if (!ctx.alive()) return;
         var opts = shuffle([hit].concat(otherWords(uw, hit, 2))), nodes3 = opts.map(function (w) { return wordCard(w); });
         nodes3.forEach(function (n) { n.onclick = null; });
-        var row3 = await touchPick(ctx, hold, nodes3, opts.indexOf(hit), function () { PB.speakTTS(txt.replace('___', '…')); }); if (!ctx.alive()) return;
+        var row3 = await touchPick(ctx, hold, nodes3, opts.indexOf(hit), function () { PB.speakCloze(ln.text, txt.replace('___', '…')); }); if (!ctx.alive()) return;
         v3.boxes[v3.boxes.length - 1].lastChild.textContent = ' ' + ln.text; await PB.playLine(ln); await wait(300); row3.remove();
       }
     } else if (bk === 'say' || bk === 'retell') {

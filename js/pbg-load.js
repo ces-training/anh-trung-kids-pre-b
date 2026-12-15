@@ -17,7 +17,7 @@
     catch (e) { PB.viAudio = null; PB.gtb = {}; }
     var d = window.PBD.units[u], C = window.PBD.common;
     if (!d) throw new Error('thiếu dữ liệu ' + u);
-    PB.unit = Object.assign({}, d, { wt: C.wt, clips: C.clips, audio: C.audio, audioReady: true, actReady: true, unit: u });
+    PB.unit = Object.assign({}, d, { wt: C.wt, clips: C.clips, audio: C.audio, cloze: C.cloze || {}, audioReady: true, actReady: true, unit: u });
     return PB.unit;
   };
 })();
