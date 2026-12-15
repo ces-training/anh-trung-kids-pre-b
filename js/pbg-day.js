@@ -19,7 +19,7 @@
   /* chọn một trong vài ô: đúng thì trả lời xong, sai thì lắc, đọc lại, không chặn */
   function touchPick(ctx, host, nodes, right, replay) {
     return new Promise(function (res) {
-      var row = el('div', 'pbg-area'); host.appendChild(row); var done = false;
+      var row = el('div', 'pbg-area'); row.dataset.n = nodes.length; host.appendChild(row); var done = false;
       nodes.forEach(function (n, i) {
         n.onclick = function () {
           if (done || !ctx.alive()) return;

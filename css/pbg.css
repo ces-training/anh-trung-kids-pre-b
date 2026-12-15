@@ -114,3 +114,42 @@ details.pbg-det > summary { cursor: pointer; font-size: .85rem; color: var(--pb-
 .pbg-bb { width: min(100%, 58vh, 560px); }
 .pbg-word { font-size: clamp(1.8rem, 4vw, 3rem); }
 .pb-slot { min-height: calc(var(--gs) * .34); }
+
+/* ===== 15/12: bố cục bên trong bài — nội dung nằm giữa khung, hình to, không để khoảng trắng thừa ===== */
+.pb-step .pb-play { justify-content: center; justify-content: safe center; gap: clamp(10px, 2vh, 22px); padding-top: 0; overflow-x: hidden; overflow-y: auto; }
+/* ảnh nhỏ chọn trang (Reader, đoán trang sau): to theo số ô, lấp khung */
+.pbg-opt.thumb { width: var(--gs); border-width: 4px; border-radius: 20px; }
+.pbg-area[data-n="2"] .pbg-opt.thumb { --gs: clamp(150px, min(40vw, 42vh), 420px); }
+.pbg-area[data-n="3"] .pbg-opt.thumb { --gs: clamp(120px, min(29vw, 36vh), 360px); }
+.pbg-area[data-n="4"] .pbg-opt.thumb { --gs: clamp(104px, min(21vw, 34vh), 300px); }
+@media (max-width: 600px) { .pbg-area[data-n="3"] .pbg-opt.thumb, .pbg-area[data-n="4"] .pbg-opt.thumb { --gs: clamp(104px, 38vw, 170px); } .pbg-area[data-n="2"] .pbg-opt.thumb { --gs: clamp(130px, 42vw, 200px); } }
+@media (min-width: 601px) and (max-width: 1000px) and (orientation: portrait) { .pbg-area[data-n="3"] .pbg-opt.thumb, .pbg-area[data-n="4"] .pbg-opt.thumb { --gs: clamp(200px, 40vw, 340px); } }
+/* thẻ từ lớn và trang truyện: lớn hơn nữa khi màn cao */
+.pbg-card.big .pb-act, .pbg-big .pb-act { width: min(80vw, 52vh, 480px); height: min(80vw, 52vh, 480px); }
+.pbg-bb { width: min(100%, 58vh, 580px); }
+/* trang truyện + ô chọn cùng lúc (đoán trang sau, điền từ): thu trang và ô lại để vừa một màn */
+.pbg-hold:has(.pbg-bb):has(.pbg-area) .pbg-bb { width: min(100%, 33vh, 360px); }
+.pbg-hold:has(.pbg-bb) .pbg-area[data-n] { --gs: clamp(84px, min(22vw, 18vh), 190px); }
+.pbg-hold:has(.pbg-bb) .pbg-area[data-n] .pbg-opt.thumb { --gs: clamp(84px, min(22vw, 18vh), 190px); }
+@media (max-width: 600px) { .pbg-hold:has(.pbg-bb) .pbg-area[data-n], .pbg-hold:has(.pbg-bb) .pbg-area[data-n] .pbg-opt.thumb { --gs: clamp(64px, 20vw, 92px); } .pbg-hold:has(.pbg-bb) .pbg-area[data-n] { gap: 8px; flex-wrap: nowrap; } .pbg-hold:has(.pbg-bb):has(.pbg-area) .pbg-bb { width: min(100%, 30vh, 300px); } }
+/* tranh trong khung kể truyện / nhìn tranh rồi nói: to, không còn ô nhỏ xíu */
+.pbg-hold > .pb-act { width: min(64vw, 44vh, 440px); height: min(64vw, 44vh, 440px); border: 0; border-radius: 18px; background: var(--pb-grey-soft); }
+.pbg-hold > .pb-act img { object-fit: contain; }
+.pbg-hold > .pbg-bbimg { width: min(86vw, 46vh, 460px); border-radius: 16px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .pb-step .pb-play { gap: 6px; }
+  .pbg-card.big .pb-act, .pbg-big .pb-act { width: min(46vw, 42vh, 230px); height: min(46vw, 42vh, 230px); }
+  .pbg-card.big { padding: 6px 12px 8px; }
+  .pbg-card .word, .pbg-card.big .word { font-size: clamp(1.2rem, 4.2vh, 1.8rem); }
+  /* trang truyện nằm ngang: tranh bên trái, lời bên phải */
+  .pbg-bb { flex-direction: row; align-items: center; width: min(100%, 600px); }
+  .pbg-bbimg { width: 40vh; flex: none; }
+  .pbg-bbtx { flex: 1; min-width: 0; }
+  .pbg-ln { font-size: 1.05rem; }
+  .pbg-hold > .pb-act { width: min(36vw, 36vh, 200px); height: min(36vw, 36vh, 200px); }
+  .pbg-hold > .pbg-bbimg { width: min(36vw, 36vh, 200px); }
+  .pbg-hold:has(.pbg-bb):has(.pbg-area) .pbg-bb { width: min(100%, 600px); }
+  .pbg-hold:has(.pbg-bb):has(.pbg-area) .pbg-bbimg { width: 30vh; }
+  .pbg-hold:has(.pbg-bb) .pbg-area[data-n], .pbg-hold:has(.pbg-bb) .pbg-area[data-n] .pbg-opt.thumb { --gs: clamp(64px, min(18vh, 16vw), 100px); }
+  .pbg-area[data-n] .pbg-opt.thumb { --gs: clamp(84px, min(26vh, 20vw), 130px); }
+}
