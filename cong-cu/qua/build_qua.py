@@ -84,6 +84,12 @@ _ngay = re.compile(r'(?<![\wÀ-ỹ])buổi(?![\wÀ-ỹ])')
 qua = _ngay.sub('ngày', qua)
 choi = _ngay.sub('ngày', choi)
 
+# ---------- máy chủ Pre B: mọi lệnh của bé đi kèm mã link riêng (k) ----------
+qua = sub1(qua, "fetch(SCORE_API+'?action=zoomsao&id='+encodeURIComponent(KID.id))", "fetch(SCORE_API+'?action=zoomsao&id='+encodeURIComponent(KID.id)+'&k='+encodeURIComponent(PB_K))", 'zoomsao k')
+qua = sub1(qua, "fetch(`${SCORE_API}?action=orders&id=${encodeURIComponent(KID.id)}`)", "fetch(`${SCORE_API}?action=orders&id=${encodeURIComponent(KID.id)}&k=${encodeURIComponent(PB_K)}`)", 'orders k')
+qua = sub1(qua, "JSON.stringify({action:'redeem', id:KID.id,", "JSON.stringify({action:'redeem', k:PB_K, id:KID.id,", 'redeem k')
+
+
 choi = sub1(choi, "const QC_HELLO_ZH = '../seedling/tai-nguyen/little-seed/audio/ls_co_huou_zh_014.mp3';", "const QC_HELLO_ZH = '';", 'hello zh')
 choi = sub1(choi, "if (hiN++ % 2) {", "hiN++; if (false) {", 'chào xen kẽ Anh/Trung')
 n_before = choi.count('"tai-nguyen-chung/thu-cung/')
@@ -100,10 +106,11 @@ const P = (function () { try { const v = JSON.parse(localStorage.getItem(PBQ_LS)
 function save() { try { qcMark(); localStorage.setItem(PBQ_LS, JSON.stringify(P)); } catch (e) {} }
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-const KID = { id: 'pb', group: 'pb', name: 'Bé', temp: true };
+const KID = window.PB_KID && window.PB_KID.id ? { id: String(window.PB_KID.id), group: 'pb', name: window.PB_KID.ten || 'Bé', temp: false } : { id: 'pb', group: 'pb', name: 'Bé', temp: true };
+const PB_K = window.PB_K || '';
 const GROUPS = { pb: { name: 'Pre B' } };
 const TEACHER = false, DEMO = false, STARTED = true, PER = 1;
-const SCORE_API = '', ZALO_LINK = '';
+const SCORE_API = (KID.temp ? '' : (window.PB_API || '')), ZALO_LINK = '';
 const CHANG = 1, CHANG_SO = 1, CHANG_A = 0, CHANG_B = 60;
 function changMoLuc() { let t = +lsGet('pb_shop_t0', 0); if (!t) { t = Date.now(); lsSet('pb_shop_t0', t); } return t; }
 function myPoints() { return window.PB && PB.totalStars ? PB.totalStars() : 0; }

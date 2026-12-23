@@ -530,16 +530,19 @@
   /* ================= Thanh trái, thanh Xem thêm ================= */
   var NAV = [['home', '🏠', 'Trang chủ', 'c1'], ['map', '🗺️', 'Bản đồ', 'c2'], ['box', '🗃️', 'Hộp ôn', 'c3'], ['shop', '🎁', 'Đổi quà', 'c4'], ['lib', '📚', 'Thư viện', 'c6'],
     ['back', '↩️', 'Quay lại', 'c5'], ['parent', '❓', 'Ba mẹ', 'c1'], ['sound', '🔊', 'Tiếng', 'c3']];
+  /* mở bằng link riêng của bé (js/pbs-may-chu.js): thêm mục xem Bảng của con */
+  if (window.PB_MAYCHU) NAV.splice(5, 0, ['bang', '📋', 'Bảng của con', 'c3']);
   function buildSide() {
     var side = el('nav', 'side'); side.setAttribute('aria-label', 'Menu');
     side.innerHTML = '<div class="sd-logo"><img src="' + R + 'assets/huou.webp" alt=""></div><div class="sd-brand">Pre B<br>Anh – Trung</div>' +
-      '<div class="sd-kid"><span class="av" aria-hidden="true">🧒</span><span class="nm">Bé</span><span class="star-count">⭐ <b data-pbs-stars>0</b></span></div>';
+      '<div class="sd-kid"><span class="av" aria-hidden="true">🧒</span><span class="nm">' + esc((window.PB_KID && window.PB_KID.ten) || 'Bé') + '</span><span class="star-count">⭐ <b data-pbs-stars>0</b></span></div>';
     NAV.forEach(function (n) {
       var b = el('button', 'sd-btn ' + n[3], '<i aria-hidden="true">' + n[1] + '</i>' + esc(n[2])); b.type = 'button'; b.dataset.go = n[0];
       b.onclick = function () {
         killSplash();
         if (n[0] === 'back') { PB.stopAudio(); back(); }
         else if (n[0] === 'sound') toggleSound();
+        else if (n[0] === 'bang') window.PB_MAYCHU.bang();
         else go(n[0]);
       };
       side.appendChild(b);

@@ -9,10 +9,11 @@ const P = (function () { try { const v = JSON.parse(localStorage.getItem(PBQ_LS)
 function save() { try { qcMark(); localStorage.setItem(PBQ_LS, JSON.stringify(P)); } catch (e) {} }
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-const KID = { id: 'pb', group: 'pb', name: 'Bé', temp: true };
+const KID = window.PB_KID && window.PB_KID.id ? { id: String(window.PB_KID.id), group: 'pb', name: window.PB_KID.ten || 'Bé', temp: false } : { id: 'pb', group: 'pb', name: 'Bé', temp: true };
+const PB_K = window.PB_K || '';
 const GROUPS = { pb: { name: 'Pre B' } };
 const TEACHER = false, DEMO = false, STARTED = true, PER = 1;
-const SCORE_API = '', ZALO_LINK = '';
+const SCORE_API = (KID.temp ? '' : (window.PB_API || '')), ZALO_LINK = '';
 const CHANG = 1, CHANG_SO = 1, CHANG_A = 0, CHANG_B = 60;
 function changMoLuc() { let t = +lsGet('pb_shop_t0', 0); if (!t) { t = Date.now(); lsSet('pb_shop_t0', t); } return t; }
 function myPoints() { return window.PB && PB.totalStars ? PB.totalStars() : 0; }
@@ -125,7 +126,7 @@ let qZoomT=0;
 async function qZoomPull(){
   if(typeof SCORE_API==='undefined' || !SCORE_API || DEMO || TEACHER || !KID || !KID.id || KID.temp) return;
   if(Date.now()-qZoomT<60000) return; qZoomT=Date.now();
-  try{ const r=await fetch(SCORE_API+'?action=zoomsao&id='+encodeURIComponent(KID.id)); const j=await r.json();
+  try{ const r=await fetch(SCORE_API+'?action=zoomsao&id='+encodeURIComponent(KID.id)+'&k='+encodeURIComponent(PB_K)); const j=await r.json();
     if(!j || typeof j.sao!=='number') return;
     const old=qZoomSao(); lsSet('lle3-zoomsao',{id:KID.id, n:j.sao, t:Date.now()});
     if(j.sao>old){ updateStars(); bumpStars(); toast('🎉 Cô vừa cộng '+(j.sao-old)+' ⭐ cho con!'); }
@@ -190,7 +191,7 @@ function qOrder(kind, item){
   const o={code:qCode(kind==='hb'?'HB':'QUA'), kind, id:item.id, n:item.n, p:item.p, at:Date.now(), st:'cho'};
   s.orders.unshift(o); qSave();
   if(SCORE_API){
-    const body=JSON.stringify({action:'redeem', id:KID.id, name:KID.name, acct:KID.acct||'', group:qGroup(), code:o.code, kind, item:item.id, itemName:item.n+(item.vnd?' ('+item.vnd+')':''),
+    const body=JSON.stringify({action:'redeem', k:PB_K, id:KID.id, name:KID.name, acct:KID.acct||'', group:qGroup(), code:o.code, kind, item:item.id, itemName:item.n+(item.vnd?' ('+item.vnd+')':''),
       cost:item.p, earned:qEarned(), spent:s.spent, lessons:qLessons(), zooms:qZooms()});
     try{ fetch(SCORE_API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{}); }catch(e){}
   }
@@ -211,7 +212,7 @@ async function qSyncOrders(force){
   const s=shop(); if(!s.orders.some(o=>o.st==='cho'||o.st==='duyet')) return;
   if(!force && Date.now()-qChecked<60000) return; qChecked=Date.now();
   try{
-    const r=await fetch(`${SCORE_API}?action=orders&id=${encodeURIComponent(KID.id)}`); const j=await r.json();
+    const r=await fetch(`${SCORE_API}?action=orders&id=${encodeURIComponent(KID.id)}&k=${encodeURIComponent(PB_K)}`); const j=await r.json();
     if(!j || !Array.isArray(j.orders)) return;
     let ch=false;
     j.orders.forEach(x=>{ const o=s.orders.find(o=>o.code===x.code); if(!o || !Q_ST[x.status] || o.st===x.status) return;
