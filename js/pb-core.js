@@ -29,6 +29,13 @@
   };
   PB.wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   PB.mediaUrl = function (p) { return /^(data:|https?:|blob:)/.test(p) ? p : PB.mediaBase + p; };
+  /* Ảnh lỗi mạng (tester báo «web lag, không hiện ảnh»): thử tải lại tối đa 2 lần; tải trước ảnh của bước sắp chơi. */
+  PB.retryImg = function (im) {
+    var n = 0, src = im.src;
+    im.addEventListener('error', function () { if (n++ < 2) setTimeout(function () { im.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'r=' + n; }, 500 * n); });
+    return im;
+  };
+  PB.preload = function (list) { (list || []).forEach(function (s) { if (!s) return; try { var i = new Image(); i.src = PB.mediaUrl(s); } catch (e) { /* bỏ qua */ } }); };
   PB.reduced = function () {
     try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   };
@@ -216,7 +223,10 @@
 
   /* ---------- khung một màn chơi ---------- */
   PB.run = 0;
-  PB.newRun = function () { PB.run++; PB.stopAudio(); return PB.run; };
+  /* Nút «Nghe lại» ở thanh dưới: mỗi bước đăng ký hàm nghe lại bằng PB.setReplay; sang bước mới thì tự xoá. */
+  PB.replayFn = null; PB.replayBtn = null;
+  PB.setReplay = function (fn) { PB.replayFn = fn || null; if (PB.replayBtn) PB.replayBtn.hidden = !PB.replayFn; };
+  PB.newRun = function () { PB.run++; PB.stopAudio(); PB.setReplay(null); return PB.run; };
 
   PB.ctx = function (host, gameId, opts) {
     opts = opts || {};

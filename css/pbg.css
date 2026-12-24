@@ -153,3 +153,9 @@ details.pbg-det > summary { cursor: pointer; font-size: .85rem; color: var(--pb-
   .pbg-hold:has(.pbg-bb) .pbg-area[data-n], .pbg-hold:has(.pbg-bb) .pbg-area[data-n] .pbg-opt.thumb { --gs: clamp(64px, min(18vh, 16vw), 100px); }
   .pbg-area[data-n] .pbg-opt.thumb { --gs: clamp(84px, min(26vh, 20vw), 130px); }
 }
+
+/* hai bong bóng hỏi - đáp trong một khung reader */
+.pbg-lns { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; border-radius: 10px; padding: 2px; }
+.pbg-lns .pbg-ln.ask .who { background: #fde7b0; color: #7a5200; } .pbg-lns .pbg-ln.ans .who { background: #cdeccf; color: #1e6b3c; }
+.pbg-lns.now { background: color-mix(in srgb, var(--pb-accent) 12%, transparent); }
+.pbg-lns.hid { visibility: hidden; }

@@ -382,3 +382,7 @@ body.pbs-lesson .xt { display: none; } body.pbs-lesson .screen { padding-bottom:
   .wh-name { font-size: max(12px, 1.7cqw); } .wh-prog b { font-size: max(10px, 1.3cqw); } .wh-go b { font-size: max(13px, 1.5cqw); } .wh-go span { font-size: max(10px, 1.15cqw); }
   .wmbtn span { font-size: max(9px, 1.05cqw); }
 }
+
+/* nút «Nghe lại» ở thanh dưới của bài: màu xanh lá để bé thấy ngay */
+.ls-b.ls-listen { background: var(--green); border-color: #2c9a60; color: #fff; }
+.ls-b[hidden] { display: none !important; }

@@ -160,7 +160,7 @@
     var ctx = {
       id: id, play: play, stage: stage, day: dayNo, alive: function () { return id === PB.run; },
       next: function (label) {
-        PB.stopAudio();
+        PB.stopAudio(); PB.setReplay && PB.setReplay(null);
         var d = el('div', 'pb-end small');
         d.innerHTML = '<div class="pb-star" aria-hidden="true">⭐</div>';
         var b = el('button', 'pb-btn primary', '<b aria-hidden="true">▶</b>' + PB.esc(label || 'Tiếp'));
@@ -721,7 +721,8 @@
     rep.onclick = function () { if (target) PB.sayWord(target); };
     for (var r = 0; r < ws.length && ctx.alive(); r++) {
       target = ws[r]; var got = false, wr = 0, t = target;
-      var opts = PB.shuffle([t].concat(PB.shuffle(all.filter(function (w) { return w.w !== t.w; })).slice(0, 2)));
+      var oth = PB.pickOthers ? PB.pickOthers(t, all, 2) : []; if (oth.length < 2) oth = PB.shuffle(all.filter(function (w) { return w.w !== t.w; })).slice(0, 2);
+      var opts = PB.shuffle([t].concat(oth));
       area.innerHTML = '';
       opts.forEach(function (o) {
         var b = el('button', 'pb-wc small', ''); b.setAttribute('aria-label', 'tranh'); b.appendChild(PB.actPic(o));

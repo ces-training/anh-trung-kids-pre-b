@@ -11,26 +11,39 @@
 
   /* ---------- tiện ích ---------- */
   function lineBox(l) { return el('div', 'pbg-ln', '<span class="who ' + l.who + '">' + (WHO[l.who] || '') + '</span> ' + PB.esc(l.text)); }
+  /* Khung reader có hai câu hỏi-đáp trong một dòng («What's your name? I'm Anna.»): tách thành hai bong bóng, tiếng vẫn là một tệp.
+     Không gắn tên người nói vì dữ liệu reader không ghi ai nói câu nào. (Tester báo 24/12: cần tách hội thoại.) */
+  function readerBox(l) {
+    var parts = String(l.text).split(/(?<=[.!?])\s+/).filter(Boolean);
+    if (parts.length < 2 || !/\?$/.test(parts[0])) return lineBox(l);
+    var box = el('div', 'pbg-lns');
+    box.appendChild(el('div', 'pbg-ln ask', '<span class="who" aria-hidden="true">❓</span> ' + PB.esc(parts[0])));
+    box.appendChild(el('div', 'pbg-ln ans', '<span class="who" aria-hidden="true">💬</span> ' + PB.esc(parts.slice(1).join(' '))));
+    return box;
+  }
   function area(ctx) { var a = el('div', 'pbg-micarea'); ctx.play.appendChild(a); return a; }
   function spoken(t) { return String(t).split(' / ')[0].replace(/_+/g, 'Bông').replace(/\s+\.\.\.\s*$/, ''); }
   async function hl(l, box) { box && box.classList.add('now'); await PB.playLine(l); box && box.classList.remove('now'); }
-  function img(src, cls) { var i = el('img', cls); i.src = PB.mediaUrl(src); i.alt = ''; return i; }
+  function img(src, cls) { var i = el('img', cls); i.src = PB.mediaUrl(src); i.alt = ''; return PB.retryImg(i); }
   function wordCard(w, big) { w = PB.W(w); var c = el('button', 'pbg-card' + (big ? ' big' : '')); c.type = 'button'; c.append(PB.actPic(w), el('b', 'word', PB.esc(w.w))); c.onclick = function () { PB.sayWord(w); }; return c; }
   /* chọn một trong vài ô: đúng thì trả lời xong, sai thì lắc, đọc lại, không chặn */
   function touchPick(ctx, host, nodes, right, replay) {
     return new Promise(function (res) {
       var row = el('div', 'pbg-area'); row.dataset.n = nodes.length; host.appendChild(row); var done = false;
+      if (replay) PB.setReplay(replay);   /* nút «Nghe lại» ở thanh dưới nghe lại đúng câu hỏi này */
       nodes.forEach(function (n, i) {
         n.onclick = function () {
           if (done || !ctx.alive()) return;
-          if (i === right) { done = true; n.classList.add('right'); PB.sfx.ok(); PB.confetti(ctx.play); res(row); }
+          if (i === right) { done = true; PB.setReplay(null); n.classList.add('right'); PB.sfx.ok(); PB.confetti(ctx.play); res(row); }
           else { n.classList.add('wob'); PB.sfx.no(); setTimeout(function () { n.classList.remove('wob'); }, 500); replay && replay(); }
         };
         row.appendChild(n);
       });
     });
   }
-  function otherWords(ws, target, k) { return shuffle(ws.filter(function (x) { return x.w !== target.w; })).slice(0, k); }
+  function otherWords(ws, target, k, text) { return PB.pickOthers(target, ws, k, text); }
+  var NORM = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+  function inText(w, text) { return new RegExp('(^|[^a-z])' + String(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)', 'i').test(String(text)); }
   function pageView(p, hideText) {
     var wrap = el('div', 'pbg-bb'), tx = el('div', 'pbg-bbtx'), boxes = p.lines.map(function (l) { var b = lineBox(l); if (hideText) b.classList.add('hid'); tx.appendChild(b); return b; });
     wrap.append(img(p.img, 'pbg-bbimg'), tx); return { wrap: wrap, boxes: boxes };
@@ -49,12 +62,13 @@
       ear.onclick = function () { PB.playLine(gl); }; box.appendChild(ear); ctx.play.insertBefore(box, c);
       await PB.playLine(gl); if (!ctx.alive()) return; await wait(300); if (!ctx.alive()) return;
     }
+    PB.setReplay(function () { PB.playLine({ text: st.say || 'Hi!', who: 'bong' }); });
     await PB.playLine({ text: st.say || 'Hi!', who: 'bong' }); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return; ctx.next();
   };
   S.greet = async function (ctx, st) {
     var ws = PB.WS(st.words), a = area(ctx), c = el('div', 'pbg-hold'); ctx.play.insertBefore(c, a);
     for (var i = 0; i < ws.length; i++) {
-      c.innerHTML = ''; c.appendChild(wordCard(ws[i], true)); await PB.sayWord(ws[i]); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
+      c.innerHTML = ''; c.appendChild(wordCard(ws[i], true)); PB.setReplay(function (w) { return function () { PB.sayWord(w); }; }(ws[i])); await PB.sayWord(ws[i]); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
     }
     ctx.next();
   };
@@ -63,7 +77,7 @@
   S.thetu = async function (ctx, st) {
     var ws = PB.WS(st.words), quick = st.quick || ws.length > 9, hold = el('div', 'pbg-hold'), a = area(ctx); ctx.play.insertBefore(hold, a);
     for (var i = 0; i < ws.length; i++) {
-      hold.innerHTML = ''; hold.appendChild(wordCard(ws[i], true)); await PB.sayWord(ws[i]); if (!ctx.alive()) return;
+      hold.innerHTML = ''; hold.appendChild(wordCard(ws[i], true)); PB.setReplay(function (w) { return function () { PB.sayWord(w); }; }(ws[i])); await PB.sayWord(ws[i]); if (!ctx.alive()) return;
       if (!quick) await PB.micTurn(ctx, a); else await wait(500); if (!ctx.alive()) return;
     }
     ctx.next();
@@ -75,11 +89,14 @@
   };
 
   /* ---------- hỏi đáp (dùng chung cho hoidap, oxv, magic, interview) ---------- */
+  function dedupeQs(qs) {   /* bỏ cặp hỏi-đáp trùng y hệt (tester thấy «Are you a boy?» 3 lần liền) */
+    var seen = {}; return (qs || []).filter(function (q) { var k = NORM(q.q) + '|' + NORM(q.a); if (seen[k]) return false; seen[k] = 1; return true; });
+  }
   async function turns(ctx, qs, magic) {
-    var hold = el('div', 'pbg-hold'), bub = el('div', 'pb-bubble'), a = area(ctx); ctx.play.insertBefore(bub, a); ctx.play.insertBefore(hold, a);
+    qs = dedupeQs(qs); var hold = el('div', 'pbg-hold'), bub = el('div', 'pb-bubble'), a = area(ctx); ctx.play.insertBefore(bub, a); ctx.play.insertBefore(hold, a);
     for (var i = 0; i < qs.length; i++) {
       var q = qs[i]; hold.innerHTML = ''; if (q.w) hold.appendChild(wordCard(q.w, true));
-      if (q.q) { bub.textContent = 'Leo: ' + q.q; await PB.playLine({ text: spoken(q.q), who: 'leo' }); if (!ctx.alive()) return; }
+      if (q.q) { bub.textContent = 'Leo: ' + q.q; PB.setReplay(function (t) { return function () { PB.playLine({ text: spoken(t), who: 'leo' }); }; }(q.q)); await PB.playLine({ text: spoken(q.q), who: 'leo' }); if (!ctx.alive()) return; }
       bub.textContent = (q.q ? 'Con nói: ' : 'Con nói: ') + q.a.split(' / ')[0]; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
       if (magic) { var sp = el('div', 'pbg-sparkle', '✨'); hold.appendChild(sp); PB.sfx.ok(); PB.confetti(ctx.play); }
       bub.textContent = 'Bông: ' + q.a.split(' / ')[0]; await PB.playLine({ text: spoken(q.a), who: 'bong' }); if (!ctx.alive()) return; await wait(300);
@@ -89,7 +106,7 @@
   S.hoidap = async function (ctx, st) { await turns(ctx, st.qs || []); if (ctx.alive()) ctx.next(); };
   S.magic = async function (ctx, st) { await turns(ctx, st.qs || [], true); if (ctx.alive()) ctx.next(); };
   S.interview = async function (ctx, st) {
-    var qs = st.qs || [], hold = el('div', 'pbg-hold'), bub = el('div', 'pb-bubble'), a = area(ctx); ctx.play.insertBefore(bub, a); ctx.play.insertBefore(hold, a);
+    var qs = dedupeQs(st.qs), hold = el('div', 'pbg-hold'), bub = el('div', 'pb-bubble'), a = area(ctx); ctx.play.insertBefore(bub, a); ctx.play.insertBefore(hold, a);
     for (var i = 0; i < qs.length; i++) {
       hold.innerHTML = ''; var q = qs[i]; bub.textContent = 'Leo: ' + (q.q || q.a.split(' / ')[0]) + '  (' + (i + 1) + '/' + qs.length + ')';
       await PB.playLine({ text: spoken(q.q || q.a), who: 'leo' }); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
@@ -101,10 +118,13 @@
   S.bb = async function (ctx, st) {
     var ps = st.pages || [], book = st.book && st.book.length ? st.book : ps, pool = st.pool || [], bk = st.bk, hold = el('div', 'pbg-hold'), a = area(ctx); ctx.play.insertBefore(hold, a);
     if (!book.length) { ctx.next(); return; }
+    PB.preload(book.map(function (x) { return x.img; }).concat(pool));
     async function playPage(p, v, quick) { for (var i = 0; i < p.lines.length; i++) { await hl(p.lines[i], v.boxes[i]); if (!ctx.alive()) return false; if (!quick) await wait(150); } return true; }
     async function showPage(p, hide) { hold.innerHTML = ''; var v = pageView(p, hide); hold.appendChild(v.wrap); return v; }
-    function imgOpts(correctImg, extra) {
-      var others = shuffle(pool.filter(function (x) { return x !== correctImg; })).slice(0, extra || 2), all = shuffle([correctImg].concat(others)); return { srcs: all, right: all.indexOf(correctImg) };
+    /* 3 tranh để chọn: đúng + 2 trang khác (không lấy trang đúng, không lấy trang đang xem, không lặp tranh) */
+    function imgOpts(correctImg, extra, avoid) {
+      var bad = [correctImg].concat(avoid || []), seen = {}, cand = pool.filter(function (x) { if (bad.indexOf(x) >= 0 || seen[x]) return false; seen[x] = 1; return true; });
+      var others = shuffle(cand).slice(0, extra || 2), all = shuffle([correctImg].concat(others)); return { srcs: all, right: all.indexOf(correctImg) };
     }
     if (bk === 'listen_touch' || bk === 'listen_all') {
       for (var i = 0; i < book.length; i++) { var v = await showPage(book[i]); if (!(await playPage(book[i], v, bk === 'listen_all'))) return; }
@@ -116,11 +136,14 @@
         var row = await touchPick(ctx, hold, nodes, o.right, rep); if (!ctx.alive()) return; await wait(500); row.remove();
       }
     } else if (bk === 'predict') {
+      var revealed = null, v2 = null;   /* trang vừa lật ra sau khi đoán đúng: đã xem và nghe rồi, vòng sau không lặp lại */
       for (var k = 0; k < ps.length; k++) {
         var idx = book.map(function (x) { return x.img; }).indexOf(ps[k].img), nx = book[Math.min(idx + 1, book.length - 1)];
-        var v2 = await showPage(ps[k]); if (!(await playPage(ps[k], v2))) return;
-        var o2 = imgOpts(nx.img), bub2 = el('div', 'pb-bubble', '❓'); hold.appendChild(bub2);
-        var row2 = await touchPick(ctx, hold, thumbs(o2.srcs), o2.right, null); if (!ctx.alive()) return; await playPage(nx, pageView(nx).wrap && { boxes: [] }, true); await wait(300); row2.remove(); bub2.remove();
+        if (revealed !== ps[k]) { v2 = await showPage(ps[k]); if (!(await playPage(ps[k], v2))) return; }
+        if (nx.img === ps[k].img) continue;   /* trang cuối sách: không còn trang sau để đoán */
+        var o2 = imgOpts(nx.img, 2, [ps[k].img]), bub2 = el('div', 'pb-bubble', '❓'); hold.appendChild(bub2);
+        var row2 = await touchPick(ctx, hold, thumbs(o2.srcs), o2.right, function (pg, vv) { return function () { playPage(pg, vv, true); }; }(ps[k], v2)); if (!ctx.alive()) return;
+        row2.remove(); bub2.remove(); var vn = await showPage(nx); if (!(await playPage(nx, vn, true))) return; revealed = nx; v2 = vn; await wait(300);
       }
     } else if (bk === 'cloze') {
       var uw = PB.WS(PB.unit.words.map(function (x) { return x.w; })).filter(function (x) { return x.act; });
@@ -129,7 +152,7 @@
         var v3 = await showPage(pg); if (!hit) { await playPage(pg, v3); continue; }
         var txt = ln.text.replace(new RegExp('\\b' + hit.w + '\\b', 'i'), '___'); v3.boxes[v3.boxes.length - 1].lastChild.textContent = ' ' + txt;
         await PB.speakCloze(ln.text, txt.replace('___', '…')); if (!ctx.alive()) return;
-        var opts = shuffle([hit].concat(otherWords(uw, hit, 2))), nodes3 = opts.map(function (w) { return wordCard(w); });
+        var opts = shuffle([hit].concat(otherWords(uw, hit, 2, ln.text))), nodes3 = opts.map(function (w) { return wordCard(w); });
         nodes3.forEach(function (n) { n.onclick = null; });
         var row3 = await touchPick(ctx, hold, nodes3, opts.indexOf(hit), function () { PB.speakCloze(ln.text, txt.replace('___', '…')); }); if (!ctx.alive()) return;
         v3.boxes[v3.boxes.length - 1].lastChild.textContent = ' ' + ln.text; await PB.playLine(ln); await wait(300); row3.remove();
@@ -146,20 +169,50 @@
     ctx.next();
   };
 
-  /* ---------- truyện khung ---------- */
+  /* ---------- truyện khung ----------
+     Trước đây mỗi dòng chỉ có MỘT thẻ từ làm đáp án, hay không liên quan tới câu (vd «Ding, dong!» → hello), nhiễu lấy ngẫu nhiên.
+     Nay mỗi dòng tự chọn cách hỏi: (1) CẢNH: có trang big book/reader của unit mang đúng câu này → chọn đúng trang; (2) TỪ: từ gắn với dòng
+     có thật trong câu → chọn đúng thẻ từ, nhiễu qua bộ chọn chung; (3) không có tranh khớp → nghe và nói theo, không bắt chạm. */
+  function sceneList() {
+    var u = PB.unit, out = [];
+    ((u.bigbook && u.bigbook.pages) || []).forEach(function (p) { out.push({ img: p.img, src: 'bb', texts: p.lines.map(function (l) { return NORM(l.text); }) }); });
+    ((u.reader && u.reader.frames) || []).forEach(function (f) { out.push({ img: f.img, src: 'rd', texts: [NORM(f.text)] }); });
+    return out;
+  }
+  function truyenPlan(l, scenes, words) {
+    var t = NORM(l.text), w = PB.W(l.pic), hit = scenes.filter(function (x) { return x.texts.indexOf(t) >= 0; })[0];
+    if (hit) {
+      var seen = {}, cand = scenes.filter(function (x) {
+        if (x.src !== hit.src || x.img === hit.img || x.texts.indexOf(t) >= 0 || seen[x.img]) return false; seen[x.img] = 1; return true;
+      });
+      if (cand.length >= 2) return { kind: 'scene', right: hit.img, others: shuffle(cand).slice(0, 2) .map(function (x) { return x.img; }) };
+    }
+    if (w && w.act && PB.taught(w) && inText(w.w, l.text)) return { kind: 'word', right: w };
+    return { kind: hit ? 'sceneview' : 'say', img: hit && hit.img };
+  }
+  PB.truyenPlan = truyenPlan; PB.sceneList = sceneList;   /* mở ra để kiểm thử */
   S.truyen = async function (ctx, st) {
     var ls = (PB.unit.story && PB.unit.story.lines) || [], words = PB.WS(PB.unit.words.map(function (x) { return x.w; })).filter(function (x) { return x.act; }), hold = el('div', 'pbg-hold'), a = area(ctx); ctx.play.insertBefore(hold, a);
     if (!ls.length) { ctx.next(); return; }
+    var scenes = sceneList(); PB.preload(scenes.map(function (x) { return x.img; }));
     for (var i = 0; i < ls.length; i++) {
-      var l = ls[i], w = PB.W(l.pic), box = lineBox(l); hold.innerHTML = ''; hold.append(PB.actPic(w), box);
-      if (st.sm === 'touch') {
-        PB.playLine(l); var right = PB.W(l.pic), opts = shuffle([right].concat(otherWords(words, right, 2))), nodes = opts.map(function (x) { var b = el('button', 'pbg-opt'); b.type = 'button'; b.setAttribute('aria-label', x.w); b.appendChild(PB.actPic(x)); return b; });
-        hold.firstChild.remove(); var row = await touchPick(ctx, hold, nodes, opts.indexOf(right), function () { PB.playLine(l); }); if (!ctx.alive()) return; await wait(400); row.remove();
-      } else if (st.sm === 'repeat') {
-        await hl(l, box); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
-      } else {   /* tell: con kể theo tranh, rồi nghe câu mẫu */
-        box.classList.add('hid'); await PB.micTurn(ctx, a); if (!ctx.alive()) return; box.classList.remove('hid'); await hl(l, box); if (!ctx.alive()) return;
+      var l = ls[i], box = lineBox(l), plan = truyenPlan(l, scenes, words); hold.innerHTML = '';
+      var again = function (ln) { return function () { PB.playLine(ln); }; }(l);
+      if (st.sm === 'touch' && (plan.kind === 'scene' || plan.kind === 'word')) {
+        hold.appendChild(box); PB.playLine(l); var nodes, right;
+        if (plan.kind === 'scene') { var srcs = shuffle([plan.right].concat(plan.others)); nodes = thumbs(srcs); right = srcs.indexOf(plan.right); }
+        else {
+          var opts = shuffle([plan.right].concat(otherWords(words, plan.right, 2, l.text)));
+          nodes = opts.map(function (x) { var b = el('button', 'pbg-opt'); b.type = 'button'; b.setAttribute('aria-label', x.w); b.appendChild(PB.actPic(x)); return b; }); right = opts.indexOf(plan.right);
+        }
+        var row = await touchPick(ctx, hold, nodes, right, again); if (!ctx.alive()) return; await wait(400); row.remove();
+        continue;
       }
+      /* nghe và nói theo / kể theo tranh (cũng dùng cho dòng không có tranh khớp): tranh hiện chỉ khi thật sự khớp câu */
+      var pic = plan.kind === 'scene' ? img(plan.right, 'pbg-bbimg') : plan.kind === 'sceneview' ? img(plan.img, 'pbg-bbimg') : plan.kind === 'word' ? PB.actPic(plan.right) : null;
+      if (pic) hold.appendChild(pic); hold.appendChild(box); PB.setReplay(again);
+      if (st.sm === 'tell' && pic) { box.classList.add('hid'); await PB.micTurn(ctx, a); if (!ctx.alive()) return; box.classList.remove('hid'); await hl(l, box); if (!ctx.alive()) return; }
+      else { await hl(l, box); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return; }
     }
     ctx.next();
   };
@@ -174,7 +227,7 @@
       for (var k = 0; k < Math.min(ws.length, 2); k++) { await PB.sayWord(ws[k]); if (!ctx.alive()) return; await wait(250); }
       if (st.sm === 'pick' || st.sm === 'match') {
         hold.innerHTML = ''; var all = PB.WS(PB.unit.words.map(function (x) { return x.w; })).filter(function (x) { return x.act && x.w.charAt(0) !== L; }), good = ws[0];
-        var opts = shuffle([good].concat(shuffle(all).slice(0, 2))), nodes = opts.map(function (x) { var b = el('button', 'pbg-opt'); b.type = 'button'; b.setAttribute('aria-label', x.w); b.appendChild(PB.actPic(x)); b.appendChild(el('small', null, PB.esc(x.w))); return b; });
+        var opts = shuffle([good].concat(PB.pickOthers(good, all, 2))), nodes = opts.map(function (x) { var b = el('button', 'pbg-opt'); b.type = 'button'; b.setAttribute('aria-label', x.w); b.appendChild(PB.actPic(x)); b.appendChild(el('small', null, PB.esc(x.w))); return b; });
         hold.appendChild(el('div', 'pbg-letter', L.toUpperCase() + ' ' + L)); var r = await touchPick(ctx, hold, nodes, opts.indexOf(good), function () { PB.sayWord(good); }); await PB.sayWord(good); r.remove();
       }
       await PB.micTurn(ctx, a); if (!ctx.alive()) return;
@@ -186,13 +239,17 @@
   S.reader = async function (ctx, st) {
     var fr = st.frames || [], pool = st.pool || [], hold = el('div', 'pbg-hold'), a = area(ctx); ctx.play.insertBefore(hold, a);
     if (!fr.length) { ctx.next(); return; }
+    PB.preload(fr.map(function (x) { return x.img; }).concat(pool));
     for (var i = 0; i < fr.length; i++) {
       var f = fr[i], line = { text: f.text, clip: f.clip, who: 'bong' }; hold.innerHTML = '';
       if (st.sm === 'touch') {
-        var others = shuffle(pool.filter(function (x) { return x !== f.img; })).slice(0, 2), srcs = shuffle([f.img].concat(others)); PB.playLine(line);
+        /* nhiễu: ưu tiên khung khác có LỜI khác (tranh khác ý), rồi mới tới tranh còn lại trong kho */
+        var seenI = {}, diff = fr.filter(function (x) { return x.img !== f.img && NORM(x.text) !== NORM(f.text) && !seenI[x.img] && (seenI[x.img] = 1); }).map(function (x) { return x.img; });
+        var others = shuffle(diff).slice(0, 2); if (others.length < 2) others = others.concat(shuffle(pool.filter(function (x) { return x !== f.img && others.indexOf(x) < 0 && !seenI[x]; })).slice(0, 2 - others.length));
+        var srcs = shuffle([f.img].concat(others)); PB.playLine(line);
         var row = await touchPick(ctx, hold, thumbs(srcs), srcs.indexOf(f.img), function () { PB.playLine(line); }); if (!ctx.alive()) return; await wait(300); row.remove();
       } else {
-        var box = lineBox(line); box.classList.add('hid'); hold.append(img(f.img, 'pbg-bbimg'), box); await PB.micTurn(ctx, a); if (!ctx.alive()) return; box.classList.remove('hid'); await hl(line, box); if (!ctx.alive()) return;
+        var box = readerBox(line); box.classList.add('hid'); hold.append(img(f.img, 'pbg-bbimg'), box); await PB.micTurn(ctx, a); if (!ctx.alive()) return; box.classList.remove('hid'); PB.setReplay(function () { PB.playLine(line); }); await hl(line, box); if (!ctx.alive()) return;
       }
     }
     ctx.next();
@@ -202,7 +259,7 @@
   S.market = async function (ctx, st) {
     var ws = shuffle(PB.WS(st.words).filter(function (x) { return x.act; })).slice(0, 8), hold = el('div', 'pbg-hold'), a = area(ctx); ctx.play.insertBefore(hold, a);
     for (var i = 0; i < ws.length; i++) {
-      hold.innerHTML = ''; hold.appendChild(PB.actPic(ws[i])); await PB.micTurn(ctx, a); if (!ctx.alive()) return; hold.appendChild(el('b', 'pbg-word', PB.esc(ws[i].w))); await PB.sayWord(ws[i]); await wait(250);
+      hold.innerHTML = ''; hold.appendChild(PB.actPic(ws[i])); PB.setReplay(function (w) { return function () { PB.sayWord(w); }; }(ws[i])); await PB.micTurn(ctx, a); if (!ctx.alive()) return; hold.appendChild(el('b', 'pbg-word', PB.esc(ws[i].w))); await PB.sayWord(ws[i]); await wait(250);
     }
     ctx.next();
   };
@@ -213,25 +270,30 @@
   };
   /* ---------- video YouTube của ngày (bài hát, truyện, hội thoại): chỉ nhúng, không tải về ---------- */
   function vidWords(v, k) { return (v.words || []).map(function (x) { return PB.W(x); }).filter(function (x) { return x.act; }).slice(0, k || 6); }
-  /* sau video: nghe một từ trong bài, chạm đúng tranh; chạm sai không mất gì, nghe lại và thử tiếp */
+  /* sau video: nghe một từ trong bài, chạm đúng tranh; chạm sai không mất gì, nghe lại và thử tiếp.
+     Chỉ hỏi từ ĐÃ HỌC tới tuần này (tuần mở đầu không hỏi hello, goodbye, friend); đáp án nhiễu qua bộ chọn chung. */
   async function ytQuizG(ctx, v) {
-    var ws = shuffle(vidWords(v, 8)).slice(0, 3); if (ws.length < 1) return;
-    var extra = PB.WS((PB.unit.words || []).map(function (x) { return x.w; })).filter(function (x) { return x.act; });
-    var pool = vidWords(v, 12).concat(extra);
-    if (pool.length < 4) pool = pool.concat(PB.WS(Object.keys(PB.unit.wt)).filter(function (x) { return x.act; }).slice(0, 30));
+    var vw = vidWords(v, 12).filter(function (x) { return PB.taught(x); }), ws = shuffle(vw.slice()).slice(0, 3); if (ws.length < 1) return;
+    var extra = PB.WS((PB.unit.words || []).map(function (x) { return x.w; })).filter(function (x) { return x.act; }), pool = vw.concat(extra);
     ctx.play.innerHTML = ''; var hold = el('div', 'pbg-hold'); ctx.play.append(el('p', 'pb-note', 'Nghe rồi chạm đúng tranh nhé'), hold);
     for (var r = 0; r < ws.length && ctx.alive(); r++) {
-      var t = ws[r], opts = shuffle([t].concat(shuffle(pool.filter(function (x) { return x.w !== t.w; })).slice(0, 2)));
+      var t = ws[r], opts = shuffle([t].concat(PB.pickOthers(t, pool, 2)));
       var nodes = opts.map(function (o) { var b = el('button', 'pbg-opt'); b.type = 'button'; b.setAttribute('aria-label', 'tranh'); b.appendChild(PB.actPic(o)); return b; });
       PB.sayWord(t);
-      var row = await touchPick(ctx, hold, nodes, opts.indexOf(t), function () { PB.sayWord(t); }); if (!ctx.alive()) return; await wait(500); row.remove();
+      var row = await touchPick(ctx, hold, nodes, opts.indexOf(t), function (w) { return function () { PB.sayWord(w); }; }(t)); if (!ctx.alive()) return; await wait(500); row.remove();
     }
   }
-  /* hội thoại: Leo nói câu mẫu, bé nói theo (không chấm đúng sai) */
+  /* hội thoại: Leo nói câu mẫu, bé nói theo (không chấm đúng sai). Có tranh minh hoạ: thẻ từ có trong câu, không thì thẻ đầu của video. */
+  function picForLine(text, v) {
+    var c = vidWords(v, 12).filter(function (x) { return PB.taught(x); });
+    return c.filter(function (x) { return inText(x.w, text); })[0] || c[0] || null;
+  }
   async function ytSayG(ctx, v) {
     var L = v.say || []; if (!L.length) return;
-    ctx.play.innerHTML = ''; var bub = el('div', 'pb-bubble'), a = area(ctx); ctx.play.insertBefore(el('p', 'pb-note', 'Nghe Leo nói, rồi con nói theo nhé'), a); ctx.play.insertBefore(bub, a);
+    ctx.play.innerHTML = ''; var bub = el('div', 'pb-bubble'), a = area(ctx), hold = el('div', 'pbg-hold'); ctx.play.insertBefore(el('p', 'pb-note', 'Nghe Leo nói, rồi con nói theo nhé'), a); ctx.play.insertBefore(hold, a); ctx.play.insertBefore(bub, a);
     for (var i = 0; i < L.length && ctx.alive(); i++) {
+      hold.innerHTML = ''; var pw = picForLine(L[i], v); if (pw) hold.appendChild(wordCard(pw, true));
+      PB.setReplay(function (t) { return function () { PB.playLine({ text: t, who: 'leo' }); }; }(L[i]));
       bub.textContent = 'Leo: ' + L[i]; await PB.playLine({ text: L[i], who: 'leo' }); if (!ctx.alive()) return;
       bub.textContent = 'Con nói: ' + L[i]; await PB.micTurn(ctx, a); if (!ctx.alive()) return; await wait(250);
     }

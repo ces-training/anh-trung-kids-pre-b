@@ -349,7 +349,7 @@
     var ws = poolWords(api), round = 0, target, doors, opened;
     if (!guard(api, ws.length >= 3)) return;
     var order = PB.shuffle(ws);
-    function deal() { target = order[round % order.length]; var oth = PB.shuffle(ws.filter(function (x) { return x !== target; })).slice(0, 2); doors = PB.shuffle([target].concat(oth)); opened = [false, false, false]; }
+    function deal() { target = order[round % order.length]; var oth = (PB.pickOthers ? PB.pickOthers(target, ws, 2).map(function (x) { return x.w; }) : []); if (oth.length < 2) oth = PB.shuffle(ws.filter(function (x) { return x !== target; })).slice(0, 2); doors = PB.shuffle([target].concat(oth)); opened = [false, false, false]; }
     function draw(found) {
       api.stage.innerHTML = ''; var row = el('div', 'pbgl-doors');
       doors.forEach(function (w, k) {

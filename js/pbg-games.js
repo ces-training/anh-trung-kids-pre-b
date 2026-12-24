@@ -9,9 +9,66 @@
   /* ---------- tiện ích dùng chung cho mọi trò và bước ---------- */
   PB.W = function (w) { if (w && typeof w === 'object') return w; var t = PB.unit && PB.unit.wt; return (t && t[w]) || { w: w, act: null, snd: null }; };
   PB.WS = function (a) { return (a || []).map(PB.W); };
+
+  /* ---------- đáp án nhiễu: chỉ từ ĐÃ HỌC, không trùng tranh, không dễ nhầm nghĩa ----------
+     Tranh từ là chân dung bé làm động tác nên nhiều từ trông như nhau (hi, hello, goodbye, five đều vẫy tay).
+     Mỗi nhóm dưới đây: trong một lượt chọn chỉ được có MỘT từ của nhóm. (Tester báo 24/12: đáp án nhiễu trùng nghĩa, hỏi từ chưa học.) */
+  var ORDER = ['O', 'U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'R1', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12', 'R2'];
+  var NHOM = {
+    chao: ['hi', 'hello', 'bye-bye', 'goodbye', 'good morning', 'five', 'no'],
+    so: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'name', 'how many', 'how old are you'],
+    nguoi: ['boy', 'girl', 'friend', 'teacher', 'mommy', 'daddy', 'baby', 'brother', 'sister', 'grandma', 'grandpa', 'family'],
+    camxuc: ['happy', 'smile', 'sad', 'angry', 'tired', 'sleepy', 'hungry'],
+    thoitiet: ['sunny', 'hot', 'rainy', 'cloudy', 'windy', 'cold'],
+    cothe: ['head', 'eyes', 'ears', 'nose', 'mouth', 'hands', 'feet', 'touch', 'look', 'listen'],
+    sinhnhat: ['birthday', 'cake'],
+    tuthe: ['sit down', 'stand up']
+  };
+  var NHOM_CUA = {}; Object.keys(NHOM).forEach(function (g) { NHOM[g].forEach(function (w) { (NHOM_CUA[w] = NHOM_CUA[w] || []).push(g); }); });
+  PB.taught = function (w) {   /* từ đã học tới unit đang học? */
+    w = PB.W(w); var cur = ORDER.indexOf(PB.unit && PB.unit.unit), at = ORDER.indexOf(w.unit);
+    return cur < 0 || at < 0 || at <= cur;
+  };
+  PB.conflict = function (a, b) {
+    a = PB.W(a); b = PB.W(b); if (a.w === b.w) return true; if (a.act && a.act === b.act) return true;
+    var ga = NHOM_CUA[a.w] || [], gb = NHOM_CUA[b.w] || []; return ga.some(function (g) { return gb.indexOf(g) >= 0; });
+  };
+  PB.allTaught = function () { return PB.WS(Object.keys((PB.unit && PB.unit.wt) || {})).filter(function (x) { return x.act && PB.taught(x); }); };
+  function reEsc(t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  /* chọn k từ nhiễu cho `target`: ưu tiên từ trong `pool`, rồi tới mọi từ đã học; bỏ từ xuất hiện trong câu `text`; nới dần nếu thiếu */
+  PB.pickOthers = function (target, pool, k, text) {
+    target = PB.W(target); var chosen = [], low = text ? String(text).toLowerCase() : '', all = PB.allTaught();
+    function ok(x, strict) {
+      if (!x.act || x.w === target.w || !PB.taught(x)) return false;
+      if (chosen.some(function (c) { return c.w === x.w; })) return false;
+      if (low && new RegExp('(^|[^a-z])' + reEsc(x.w) + '([^a-z]|$)').test(low)) return false;
+      if (strict) { if (PB.conflict(x, target)) return false; if (chosen.some(function (c) { return PB.conflict(x, c); })) return false; }
+      else if (x.act === target.act || chosen.some(function (c) { return c.act === x.act; })) return false;
+      return true;
+    }
+    [true, false].forEach(function (strict) {
+      [PB.WS(pool || []), all].forEach(function (list) {
+        shuffle(list.slice()).forEach(function (x) { if (chosen.length < k && ok(x, strict)) chosen.push(x); });
+      });
+    });
+    return chosen;
+  };
+  /* chọn n từ khác nhau (lật thẻ): không có hai từ dễ nhầm trong cùng ván */
+  PB.pickDistinct = function (words, n) {
+    var out = [];
+    shuffle(PB.WS(words).slice()).forEach(function (x) { if (out.length < n && !out.some(function (c) { return PB.conflict(x, c); })) out.push(x); });
+    shuffle(PB.WS(words).slice()).forEach(function (x) { if (out.length < n && !out.some(function (c) { return c.w === x.w; })) out.push(x); });
+    return out;
+  };
+  /* nói một từ rồi (nếu câu mẫu thật sự có từ đó) nói cả câu, để tai nghe khớp với hình vừa chọn */
+  PB.sayAfter = async function (w) {
+    w = PB.W(w); await PB.sayWord(w);
+    var a = (PB.sentence(w) || {}).a || '';
+    if (a && new RegExp('(^|[^a-z])' + reEsc(w.w) + '([^a-z]|$)', 'i').test(a) && a.replace(/[^a-z ]/gi, '').trim().toLowerCase() !== w.w.toLowerCase()) await PB.speak(a);
+  };
   PB.actPic = function (w) {
     w = PB.W(w); var d = el('div', 'pb-act'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'tranh ' + w.w);
-    if (w.act) { var i = el('img'); i.src = PB.mediaUrl(w.act); i.alt = ''; d.appendChild(i); } else { d.innerHTML = '<i></i><small>' + PB.esc(w.w) + '</small>'; }
+    if (w.act) { var i = el('img'); i.src = PB.mediaUrl(w.act); i.alt = ''; PB.retryImg(i); d.appendChild(i); } else { d.innerHTML = '<i></i><small>' + PB.esc(w.w) + '</small>'; }
     return d;
   };
   PB.flash = function (w) { w = PB.W(w); var c = el('div', 'pb-flash'); c.append(PB.actPic(w), el('b', null, PB.esc(w.w))); return c; };
@@ -37,7 +94,7 @@
   };
   PB.pastel = ['#ffd6d1', '#fde7b0', '#cdeccf', '#cfe5fb', '#e6d6f7', '#ffd9ec'];
   function btn(icon, label, cls) { return el('button', 'pb-btn' + (cls ? ' ' + cls : ''), '<b aria-hidden="true">' + icon + '</b>' + PB.esc(label)); }
-  function others(ctx, target, k) { return shuffle(ctx.words.filter(function (x) { return x.w !== target.w; })).slice(0, k); }
+  function others(ctx, target, k) { return PB.pickOthers(target, ctx.words, k); }
   function opt(w, cls, label) {
     var b = el('button', 'pbg-opt ' + (cls || '')); b.type = 'button'; b.setAttribute('aria-label', w.w);
     b.appendChild(PB.actPic(w)); if (label) b.appendChild(el('small', null, PB.esc(w.w))); return b;
@@ -51,6 +108,7 @@
     var area = el('div', 'pbg-area balloons'), slot = el('div', 'pb-slot'), row = el('div', 'pb-row'), rep = btn('🔊', 'Nghe');
     row.appendChild(rep); ctx.play.append(area, slot, row); ctx.setDots(TOTAL);
     rep.onclick = function () { if (target) PB.sayWord(target); };
+    PB.setReplay(function () { if (target) PB.sayWord(target); });
     function draw(opts, sample) {
       area.innerHTML = ''; area.dataset.n = opts.length;
       opts.forEach(function (o, i) {
@@ -70,7 +128,7 @@
       if (locked || !ctx.alive()) return;
       if (o.w === target.w) {
         locked = true; b.classList.add('pop'); PB.sfx.pop(); PB.confetti(ctx.play); done = Math.min(done + 1, TOTAL - 1); ctx.markDots(done);
-        slot.appendChild(PB.flash(o)); await PB.speak(PB.sentence(o).a); await wait(450); round();
+        slot.appendChild(PB.flash(o)); await PB.sayAfter(o); await wait(450); round();
       } else { b.classList.add('wob'); PB.sfx.no(); setTimeout(function () { b.classList.remove('wob'); }, 500); if (!requeued[target.w]) { requeued[target.w] = 1; queue.push(target); } PB.sayWord(target); }
     }
     round();
@@ -78,7 +136,7 @@
 
   /* ===== 2 · Lật thẻ: tìm hai thẻ cùng hình ===== */
   PB.games.g2 = function (ctx) {
-    var N = Math.min(ctx.g.pairs, ctx.words.length), pairs = shuffle(ctx.words).slice(0, N), deck = shuffle(pairs.concat(pairs)), grid = el('div', 'pb-mgrid pbg-mgrid');
+    var N = Math.min(ctx.g.pairs, ctx.words.length), pairs = PB.pickDistinct(ctx.words, N), deck = shuffle(pairs.concat(pairs)), grid = el('div', 'pb-mgrid pbg-mgrid');
     ctx.play.append(grid, el('div', 'pb-slot')); ctx.setDots(N);
     var open = [], lock = false, matched = 1, sample = pairs[0], slot = ctx.play.lastChild;
     deck.forEach(function (w) {
@@ -92,13 +150,14 @@
           if (a.w.w === d.w.w) {
             await wait(900); if (!ctx.alive()) return;
             a.b.classList.add('ok'); d.b.classList.add('ok'); matched++; ctx.markDots(matched - 1); PB.sfx.ok(); slot.innerHTML = ''; slot.appendChild(PB.flash(a.w));
-            if (matched === N) { await wait(900); if (ctx.alive()) ctx.finish('Tìm đủ rồi!', 'Con nhớ được ' + (N - 1) + ' cặp hình.'); } else PB.speak(PB.sentence(a.w).a);
+            if (matched === N) { await wait(900); if (ctx.alive()) ctx.finish('Tìm đủ rồi!', 'Con nhớ được ' + (N - 1) + ' cặp hình.'); } else PB.sayAfter(a.w);
             lock = false;
           } else { await wait(1200); if (!ctx.alive()) return; a.b.classList.remove('up'); d.b.classList.remove('up'); lock = false; }
         }
       };
       grid.appendChild(b);
     });
+    PB.setReplay(function () { PB.sayWord(sample); });
     ctx.intro().then(function () { if (ctx.alive()) PB.sayWord(sample); });
   };
 
@@ -111,6 +170,7 @@
       if (!ctx.alive()) return;
       var cur = queue.shift(); if (!cur) { ctx.finish('Con nói giỏi lắm!', 'Con đã nói theo Leo ' + (TOTAL - 1) + ' lần.'); return; }
       var s = PB.sentence(cur); pic.innerHTML = ''; pic.appendChild(PB.actPic(cur)); area.innerHTML = '';
+      PB.setReplay(function () { PB.speak((s.q ? s.q + ' ' : '') + s.a); });
       if (first) await ctx.intro(); if (!ctx.alive()) return;
       if (s.q) { say1.textContent = 'Leo: ' + s.q; await PB.speak(s.q); if (!ctx.alive()) return; }
       say1.textContent = 'Leo: ' + (s.a); await PB.speak(s.a); if (!ctx.alive()) return;
@@ -127,6 +187,7 @@
     var frame = el('div', 'pbg-frame'), gap = el('span', 'pbg-gap', '?'), txt = el('div', 'pbg-ftxt'), area = el('div', 'pbg-area'), row = el('div', 'pb-row'), rep = btn('🔊', 'Nghe');
     frame.append(txt, gap); row.appendChild(rep); ctx.play.append(frame, area, row); ctx.setDots(TOTAL);
     rep.onclick = function () { if (target) PB.speak(PB.sentence(target).both); };
+    PB.setReplay(function () { if (target) PB.speak(PB.sentence(target).both); });
     function showText(w, filled) {
       var s = PB.sentence(w), t = [s.q, s.a].filter(function (x) { return x && new RegExp(w.w, 'i').test(x); })[0] || s.a;
       var parts = t.split(new RegExp('(' + w.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i')); txt.innerHTML = '';
@@ -157,7 +218,7 @@
   PB.games.g6 = async function (ctx) {
     var TOTAL = ctx.g.rounds, queue = pick(ctx, TOTAL), done = 0, first = true, target, locked;
     var area = el('div', 'pbg-area balloons'), slot = el('div', 'pb-slot'), row = el('div', 'pb-row'), rep = btn('🔊', 'Nghe');
-    row.appendChild(rep); ctx.play.append(area, slot, row); ctx.setDots(TOTAL); rep.onclick = function () { if (target) PB.sayWord(target); };
+    row.appendChild(rep); ctx.play.append(area, slot, row); ctx.setDots(TOTAL); rep.onclick = function () { if (target) PB.sayWord(target); }; PB.setReplay(function () { if (target) PB.sayWord(target); });
     async function round() {
       if (!ctx.alive()) return;
       if (!queue.length) { ctx.finish('Con đoán giỏi quá!', 'Con mở đúng ' + (TOTAL - 1) + ' quả bóng bí ẩn.'); return; }
@@ -174,7 +235,7 @@
     async function reveal(b, o) {
       if (locked || b.classList.contains('open')) return;
       pop(b, o); PB.sfx.pop();
-      if (o.w === target.w) { locked = true; PB.confetti(ctx.play); done = Math.min(done + 1, TOTAL - 1); ctx.markDots(done); PB.sfx.ok(); await PB.speak(PB.sentence(o).a); await wait(450); round(); }
+      if (o.w === target.w) { locked = true; PB.confetti(ctx.play); done = Math.min(done + 1, TOTAL - 1); ctx.markDots(done); PB.sfx.ok(); await PB.sayAfter(o); await wait(450); round(); }
       else { PB.sfx.no(); await PB.sayWord(o); if (ctx.alive()) PB.sayWord(target); }
     }
     round();

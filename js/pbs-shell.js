@@ -322,9 +322,7 @@
     steps.forEach(function (s, i) {
       tiles.appendChild(tile({ tc: COL[s.t] || '#2F6FD6', pic: tilePic(s), label: 'Bước ' + (i + 1) + ' · ' + stepName(s), small: stepSmall(s), state: done ? 'done' : (i === 0 ? 'now' : ''), badge: done ? '✓' : '', onclick: function () { playDay(n, i + 1); } }));
     });
-    var pad = (4 - (steps.length % 4)) % 4;
-    for (var k = 0; k < pad; k++) tiles.appendChild(tile({ tc: '#8A94A0', pic: picArt('ls_man_khen'), label: 'Xong ngày ' + n, small: 'Con giỏi lắm!', cls: 'lock', state: 'lock' }));
-    scr.append(card, tiles);
+    scr.append(card, tiles);   /* không thêm ô xám «Xong ngày» cho đủ hàng: tester báo là ô thừa */
   };
 
   /* ================= Vỏ khung bài học: bọc #pb-host ================= */
@@ -335,8 +333,10 @@
     function btn(emo, txt, fn) { var b = el('button', 'ls-b', '<b aria-hidden="true">' + emo + '</b>' + esc(txt)); b.type = 'button'; b.onclick = fn; return b; }
     var again = btn('🔁', 'Làm lại', function () { run(host, cap, true); });
     var stop = btn('⏹', 'Dừng tiếng', function () { PB.stopAudio(); });
+    var listen = btn('🔊', 'Nghe lại', function () { if (PB.replayFn) { PB.stopAudio(); PB.replayFn(); } });
+    listen.hidden = true; listen.classList.add('ls-listen'); PB.replayBtn = listen;
     var steps = btn('🗺️', 'Các bước', function () { PB.stopAudio(); onSteps(); });
-    bot.append(steps, cap, stop, again, el('span', 'ls-stars', '⭐ <b data-pbs-stars>0</b>'));
+    bot.append(steps, cap, listen, stop, again, el('span', 'ls-stars', '⭐ <b data-pbs-stars>0</b>'));
     if (PB.demoToggle && PB.demoOn) PB.demoToggle(bot, true);
     wrap.append(host, bot); scr.appendChild(wrap);
     run(host, cap, false);
