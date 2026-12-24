@@ -38,7 +38,7 @@ Giống trang quản trị lớp offline Little Seed, rút gọn cho một khoá
 - `apps-script/Code.gs`: máy chủ trên Google Sheet RIÊNG của Pre B; cài theo `apps-script/HUONG-DAN.md`. Địa chỉ `/exec` điền ở `js/pb-api.js` (`window.PB_API`); để trống thì web nhà chạy như cũ và trang quản trị báo chưa nối máy chủ.
 - `js/pbs-may-chu.js` (web nhà): mở bằng link riêng `nha/?k=MÃ_LINK` thì lưu tiến độ, sao, đồ Phòng đổi quà lên Sheet theo bé (đổi máy vẫn giữ, hai máy học cùng lúc thì gộp), nhận sao cô thưởng, gửi phiếu quà, và có mục "Bảng của con" cho ba mẹ. Không có link thì không làm gì. `quan-tri/khung.js` sinh bằng `node quan-tri/cong-cu/build_khung.js`.
 - Thử trên máy tính không cần Google: `node cong-cu/may-chu-gia/thu-nhanh.js` (kiểm `Code.gs` bằng Sheet giả) và `node cong-cu/may-chu-gia/serve.js` (máy chủ giả ở cổng 8799).
-- Không có mật khẩu, PIN hay khoá nào trong kho; PIN khoá và mật khẩu quản trị do chị tự gõ trong Sheet và trang quản trị.
+- Không có mật khẩu, PIN hay khoá nào trong kho; mật khẩu quản trị do chị tự gõ trên trang quản trị. Tài khoản quản trị đầu tiên tạo thẳng, không cần PIN (lệnh tự đóng khi đã có quản trị).
 
 ## Bản đồ hành trình của web nhà (15/12/2026)
 - Chép khung bản đồ Little Seed / Seedling: một tranh khổ ngang 16:9 làm nền, đường đất vẽ bằng SVG theo toạ độ % dò từ dải đất trống trong tranh gốc, biển số cắm trên cột (hình tròn, thoi, vuông), bé (avatar chọn ở Phòng đổi quà) đứng ở ngày đang học, sân khấu cuối đường dẫn sang tuần sau. Mã ở `SCREENS.map` trong `js/pbs-shell.js`, kiểu ở đầu mục "bản đồ hành trình" trong `css/pbs.css`.

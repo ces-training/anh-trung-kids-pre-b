@@ -136,10 +136,9 @@ function login(err) {
     <form id="lf"><label class="f" for="lu">Tên đăng nhập</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${DEMO ? 'demo' : ''}" autofocus>
     <label class="f" for="lp">Mật khẩu</label><input id="lp" type="password" autocomplete="current-password">
     <div class="err" id="lerr" role="alert">${esc(err || '')}</div><button class="btn" type="submit" style="width:100%">Vào quản trị</button></form>
-    <details class="dau"><summary class="sm">Lần đầu dùng: tạo tài khoản quản trị bằng PIN khoá</summary>
-      <p class="muted sm">Chỉ dùng một lần, khi chưa có tài khoản quản trị nào. PIN khoá nằm ở tab CaiDat của Google Sheet quản lý. Sau đó vào trang bằng tài khoản, tạo tài khoản cho giáo viên, quản lý học tập ở mục <b>Nhân sự</b>.</p>
-      <form id="df"><label class="f" for="dpin">PIN khoá (ô pin_khoa ở tab CaiDat)</label><input id="dpin" type="password" inputmode="numeric" autocomplete="off">
-      <label class="f" for="dten">Họ tên</label><input id="dten" autocomplete="name">
+    <details class="dau"><summary class="sm">Lần đầu dùng: tạo tài khoản quản trị</summary>
+      <p class="muted sm">Chỉ dùng một lần, khi chưa có tài khoản quản trị nào, và nên tạo ngay sau khi máy chủ được nối. Có tài khoản rồi thì mục này tự đóng. Sau đó vào trang bằng tài khoản, tạo tài khoản cho giáo viên, quản lý học tập ở mục <b>Nhân sự</b>.</p>
+      <form id="df"><label class="f" for="dten">Họ tên</label><input id="dten" autocomplete="name">
       <label class="f" for="du">Tên đăng nhập (chữ không dấu, số, dấu chấm)</label><input id="du" autocomplete="username" autocapitalize="none" spellcheck="false">
       <label class="f" for="dp">Mật khẩu (ít nhất 6 ký tự)</label><input id="dp" type="password" autocomplete="new-password">
       <label class="f" for="dp2">Nhập lại mật khẩu</label><input id="dp2" type="password" autocomplete="new-password">
@@ -150,7 +149,7 @@ function login(err) {
     setTok(r.tok); S.toi = r.toi; enter(); };
   $('#df').onsubmit = async e => { e.preventDefault(); const er = $('#derr');
     if ($('#dp').value !== $('#dp2').value) { er.textContent = 'Hai lần mật khẩu chưa giống nhau'; return; }
-    const r = await call('qt_tk_dau', { pin: $('#dpin').value.trim(), ho_ten: $('#dten').value.trim(), ten_dn: $('#du').value.trim(), p: $('#dp').value });
+    const r = await call('qt_tk_dau', { ho_ten: $('#dten').value.trim(), ten_dn: $('#du').value.trim(), p: $('#dp').value });
     if (!r.ok) { er.textContent = r.err || 'Chưa tạo được'; return; } setTok(r.tok); S.toi = r.toi; toast('Đã tạo tài khoản quản trị'); enter(); };
 }
 async function enter(lan) {

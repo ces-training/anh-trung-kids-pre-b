@@ -3,12 +3,12 @@
  * (bản 1, 23/12/2026; dựng theo máy chủ lớp offline Little Seed bản 10, rút gọn cho một khoá duy nhất).
  *
  * Một Sheet, một link /exec dùng cho:
- *   - web nhà Pre B (nha/): mỗi con một LINK RIÊNG .../nha/?k=MÃ_LINK. Mở link là học, không cần PIN hay đăng nhập.
+ *   - web nhà Pre B (nha/): mỗi con một LINK RIÊNG .../nha/?k=MÃ_LINK. Mở link là học, không cần đăng nhập.
  *     Lệnh của web con (không cần tài khoản, chỉ cần mã link): con_link, tai, luu, kid, redeem, bang.
  *   - trang quản trị (quan-tri/): đăng nhập bằng tên đăng nhập + mật khẩu. Lệnh bắt đầu bằng qt_.
  *
  * Tab trong Sheet (tự tạo khi chạy hàm caiDat một lần):
- *   CaiDat    : pin_khoa (PIN để tạo tài khoản quản trị ĐẦU TIÊN, cô tự gõ vào ô), khai_giang, ten_lop
+ *   CaiDat    : khai_giang, ten_lop
  *   HocSinh   : mỗi con một dòng: tên, sao web, ví sao, số ngày đã học, lần học cuối, lớp học, mã link, tiến độ từng tuần
  *   TienDo    : bản lưu ĐẦY ĐỦ tiến độ của con (ngày đã học, ôn lại, sao, phòng quà…) để con đổi máy không mất bài
  *   Thuong    : từng lượt cô thưởng sao
@@ -20,10 +20,10 @@
  *   TaiKhoan  : tài khoản nhân sự (mật khẩu chỉ lưu dạng băm có muối)
  *
  * Quy tắc an toàn: link riêng là "chìa khoá" của con. Mọi lệnh của con đều đòi mã link; mã con (id) không đủ để đọc hay ghi.
- * Sheet chứa mã link và PIN khoá nên CHỈ chia sẻ cho người cụ thể, không chia sẻ công khai.
+ * Sheet chứa mã link của các con nên CHỈ chia sẻ cho người cụ thể, không chia sẻ công khai.
  */
 
-const VERSION = 11;
+const VERSION = 12;
 const TAB = {
   CaiDat:    ['muc', 'gia_tri'],
   HocSinh:   ['id', 'ten', 'tao', 'web', 'vi', 'ngay', 'cuoi', 'luu_cuoi', 'trang_thai', 'lop_hoc', 'ma_link', 'phien', 'tuan'],
@@ -146,11 +146,8 @@ function quanTri_(act, q) {
     cache.remove(key); const f = find_('TaiKhoan', 'id', r.id); set_('TaiKhoan', f.row, { dn_cuoi: new Date() });
     return { ok: true, tok: tokTao_(r), toi: tkOut_(r) };
   }
-  if (act === 'qt_tk_dau') {   // tạo tài khoản quản trị ĐẦU TIÊN bằng PIN khoá trong tab CaiDat (chỉ khi chưa có quản trị nào)
+  if (act === 'qt_tk_dau') {   // tạo tài khoản quản trị ĐẦU TIÊN, không cần PIN: chỉ làm được khi CHƯA có quản trị nào, có người tạo rồi thì lệnh này tự đóng
     if (rows_('TaiKhoan').some(x => x.vai === 'qt' && !truthy_(x.khoa))) return { ok: false, err: 'Đã có tài khoản quản trị. Đăng nhập bằng tài khoản đó nhé.' };
-    const pin = String(caiDatMap_().pin_khoa || '').trim();
-    if (!pin) return { ok: false, err: 'Chưa đặt PIN khoá. Mở tab CaiDat của Sheet, gõ một dãy số vào ô bên phải hàng pin_khoa rồi thử lại.' };
-    if (String(q.pin || '').trim() !== pin) return { ok: false, err: 'Sai PIN khoá' };
     const e = tkKiem_(q, true); if (e) return e;
     const o = tkMoi_(q, 'qt', []); add_('TaiKhoan', o); return { ok: true, tok: tokTao_(o), toi: tkOut_(o) };
   }
@@ -311,12 +308,11 @@ function quanTri_(act, q) {
 function caiDat() {
   Object.keys(TAB).forEach(name => sh_(name));
   const m = caiDatMap_();
-  if (m.pin_khoa === undefined) datCaiDat_('pin_khoa', '');
   if (m.khai_giang === undefined) datCaiDat_('khai_giang', '');
   if (m.ten_lop === undefined) datCaiDat_('ten_lop', 'Pre B');
   const url = SpreadsheetApp.getActiveSpreadsheet().getUrl();
   if (!rows_('TaiNguyen').some(r => r.url === url)) add_('TaiNguyen', { id: newId_('T'), nhom: 'Quản lý lớp', ten: 'Google Sheet quản lý học sinh Pre B', url, ghi_chu: 'Chứa mã link của các con: chỉ chia sẻ cho người cụ thể', thu_tu: 1 });
-  Logger.log('Xong. Việc tiếp theo: (1) tab CaiDat, gõ một dãy số bất kỳ vào ô bên phải hàng pin_khoa (chỉ dùng một lần để tạo tài khoản quản trị đầu tiên); (2) Triển khai → Triển khai mới → Ứng dụng web.');
+  Logger.log('Xong. Việc tiếp theo: Triển khai → Triển khai mới → Ứng dụng web, rồi gửi địa chỉ /exec cho Claude. Không cần PIN: tài khoản quản trị đầu tiên tạo thẳng trên trang quản trị.');
 }
 /* XOÁ toàn bộ tiến độ học của mọi con (giữ tên, link, lớp, điểm danh) và buộc các máy bỏ dữ liệu cũ. Chỉ chạy khi cô muốn làm lại từ đầu, ví dụ sau khi thử nghiệm. */
 function lamLaiTuDau() {

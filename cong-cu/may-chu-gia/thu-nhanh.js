@@ -1,16 +1,16 @@
 'use strict';
 const { MayChu } = require('./mock'); const assert = require('assert');
-/* PIN và mật khẩu thử sinh ngẫu nhiên mỗi lần chạy (chỉ sống trong bộ nhớ), không có giá trị thật nào trong kho */
+/* Mật khẩu thử sinh ngẫu nhiên mỗi lần chạy (chỉ sống trong bộ nhớ), không có giá trị thật nào trong kho. Không có PIN: quản trị đầu tiên tạo thẳng. */
 const rnd = () => Math.random().toString(36).slice(2, 10);
-const PIN = String(100000 + Math.floor(Math.random() * 900000)), MK = 'Tn-' + rnd(), MK2 = 'Tn-' + rnd();
-const m = new MayChu(); m.datCaiDat('pin_khoa', PIN);
+const MK = 'Tn-' + rnd(), MK2 = 'Tn-' + rnd();
+const m = new MayChu();
 const ok = (r, msg) => { assert(r && r.ok, msg + ' → ' + JSON.stringify(r)); return r; };
 ok(m.goi({ action: 'ping' }), 'ping');
 // quản trị đầu tiên
-let r = m.goi({ action: 'qt_tk_dau', pin: '0000', ten_dn: 'co.duyen', ho_ten: 'Cô Duyên', p: MK }, true); assert(!r.ok);
-r = ok(m.goi({ action: 'qt_tk_dau', pin: PIN, ten_dn: 'co.duyen', ho_ten: 'Cô Duyên', p: MK }, true), 'tk_dau');
+let r = m.goi({ action: 'qt_tk_dau', ten_dn: 'co.duyen', ho_ten: 'Cô Duyên', p: '123' }, true); assert(!r.ok, 'mật khẩu quá ngắn không được');
+r = ok(m.goi({ action: 'qt_tk_dau', ten_dn: 'co.duyen', ho_ten: 'Cô Duyên', p: MK }, true), 'tk_dau');
 const tok = r.tok;
-r = m.goi({ action: 'qt_tk_dau', pin: PIN, ten_dn: 'x.yz', ho_ten: 'X', p: MK }, true); assert(!r.ok, 'không tạo được lần hai');
+r = m.goi({ action: 'qt_tk_dau', ten_dn: 'x.yz', ho_ten: 'X', p: MK }, true); assert(!r.ok, 'không tạo được lần hai');
 r = ok(m.goi({ action: 'qt_dn', u: 'co.duyen', p: MK }, true), 'dn');
 // lớp, con
 let lh = ok(m.goi({ action: 'qt_lh_luu', tok, ten: 'Lớp Sáng T7', lich: 'T7 9h', khai_giang: '2027-01-09' }, true), 'lh');
