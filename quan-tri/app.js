@@ -310,9 +310,39 @@ function vSq() {
 /* =====================================================================
    TÀI NGUYÊN
    ===================================================================== */
+/* Flashcard để dạy: file PDF nằm trong Drive của chị Duyên, thư mục "Flashcard cho cô giáo - Pre B"; ai có link đều xem được.
+   Dựng bằng cong-cu/flashcard/dung_flashcard.py: A4 ngang, mỗi thẻ 2 trang (lẻ = tranh, chẵn = từ Anh), in 2 mặt, lật theo cạnh ngắn. */
+const FC_VIEW = id => 'https://drive.google.com/file/d/' + id + '/view?usp=drivesdk';
+const FC_FOLDER = 'https://drive.google.com/drive/folders/1vBbfNdMz972e9Foi-rvJRn0jPI7GU7WN';
+const FC_PREB = [
+  ['Tuần mở đầu', 7, '1ylyz3A9h4yONyb1JO2-DorOW-9wiPpWM', 'hi, bye-bye, look, listen, clap, sing, dance'],
+  ['Unit 1', 8, '12N_JrzMueiuR7YIY42Pwkc2jL901DeZu', 'hello, goodbye, teacher, friend, boy, girl, yes, no'],
+  ['Unit 2', 13, '1h234sbl9wFgW36oU9buAAIzW2FH7SDEe', 'name, one, two, three, four, five, six, seven, eight, nine, ten, birthday, cake'],
+  ['Unit 3', 8, '1xiJqGyWT81DscEGSvxTB9tIunvyAaXSF', 'mommy, daddy, baby, brother, sister, grandma, grandpa, family'],
+  ['Unit 4', 8, '1SVcX8yEKQ3B6z4tYLl6NKN_DJlDFz4Q9', 'head, eyes, ears, nose, mouth, hands, feet, touch'],
+  ['Unit 5', 7, '1Nr55i7EQAb_48-WZgPFgGkJ0C90uQVee', 'happy, sad, smile, angry, tired, sleepy, hungry'],
+  ['Unit 6', 8, '1R45-uYED2luTA8OWd0rjBGPIxrJEpR2s', 'bag, book, pen, pencil, ruler, desk, sit down, stand up'],
+  ['Unit 7', 8, '1UbSahFH3Pb31g8Gjr7PmRfINVJ-8Ip-w', 'bed, chair, table, sofa, door, window, bath, home'],
+  ['Unit 8', 8, '17jqmFATn_DbaGwE5xN-hAVwZu_vjdlVj', 'cat, dog, bird, fish, rabbit, duck, horse, frog'],
+  ['Unit 9', 7, '1IojweKzpJzZx3IBTOorf6w5gdapsMJtO', 'apple, banana, milk, water, juice, rice, egg'],
+  ['Unit 10', 6, '1TqFhji-mbQhQli95BVsHaAOZ3yDv1XrI', 'sunny, hot, rainy, cloudy, windy, cold'],
+  ['Unit 11', 8, '1NHuXarG_UvaWsnI6Sj2T16gPKZ9aL1Gd', 'red, blue, yellow, green, pink, orange, black, white'],
+  ['Unit 12', 8, '1jShPXy04oTVcn8Lp_xR1d8lZ_zgd0REN', 'eleven, twelve, ball, thirteen, fourteen, toy, fifteen, how many']
+];
+const FC_KHAC = [
+  ['Little Seed', 'A4 ngang 2 mặt · Unit 1–6 (166 trang)', '1Jrfg4HG_xYy5YxK2yAcYEXktuXdWqGSs'],
+  ['Little Seed', 'A4 ngang 2 mặt · Unit 7–12 (166 trang)', '1mhKdAcfqdoVPfBtch4yWZ9s0XHJf6pZ_'],
+  ['Little Seed', 'A5 dọc, xếp theo buổi (334 trang)', '1X7rUfTreytLWXohuQU122GQiLGrcKJHt'],
+  ['Seedling', 'A4 ngang 2 mặt · Unit 1–6 (174 trang)', '1Em-AIxPe5hdx7vma6EsoUr4_Cpzievo5'],
+  ['Seedling', 'A4 ngang 2 mặt · Unit 7–12 (162 trang)', '1rxdciGNJm1MWbv1FdpSU_exXmV-3dP3u'],
+  ['Seedling', 'A5 dọc, xếp theo buổi (338 trang)', '1JIdMN-XUpQt5ddfGJkAEzCsqE4STFI-D']
+];
 function builtIn() {
   const w = WEB(), g = [], A = (nhom, ten, href, gc) => g.push({ nhom, ten, url: href, ghi_chu: gc || '' });
   A('Dạy trên lớp', 'Web dạy trên lớp Pre B (30 buổi, màn chiếu)', LOPWEB, 'Chọn tuần ở thanh đầu trang; mỗi tuần 2 buổi 60 phút, có đồng hồ buổi và khối');
+  A('Flashcard Pre B', 'Mở cả thư mục flashcard Pre B trên Drive', FC_FOLDER, 'Mỗi file một unit, A4 ngang. Mỗi thẻ 2 trang: trang lẻ là tranh, trang chẵn là từ tiếng Anh thật to. In 2 mặt, chọn lật theo cạnh ngắn (Flip on short edge)');
+  FC_PREB.forEach(f => A('Flashcard Pre B', f[0] + ' · ' + f[1] + ' thẻ', FC_VIEW(f[2]), f[3]));
+  FC_KHAC.forEach(f => A('Flashcard Little Seed · Seedling', f[0] + ' · ' + f[1], FC_VIEW(f[2]), 'Flashcard lớp offline ' + f[0] + ' (tệp PDF để in)'));
   A('Web của con', 'Web nhà Pre B (link chung)', w, 'Gửi ba mẹ link RIÊNG của từng con: lấy ở mục Tài khoản con hoặc Học sinh');
   A('Web của con', 'Bản xem trước cho giáo viên (mở hết các ngày)', w + '?thu=1', 'Giáo viên kiểm tra nội dung bài. Đừng thêm ?k=… để khỏi lẫn vào tiến độ của một bạn');
   return g;
@@ -320,7 +350,7 @@ function builtIn() {
 function vTn() {
   const own = (S.d.tn || []), all = builtIn().concat(own.map(t => Object.assign({ own: 1 }, t)));
   const groups = []; all.forEach(r => { let g = groups.find(x => x.n === r.nhom); if (!g) groups.push(g = { n: r.nhom, l: [] }); g.l.push(r); });
-  const order = ['Quản lý lớp', 'Dạy trên lớp', 'Web của con'], gs = groups.sort((a, b) => { const x = order.indexOf(a.n), y = order.indexOf(b.n); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
+  const order = ['Quản lý lớp', 'Dạy trên lớp', 'Flashcard Pre B', 'Flashcard Little Seed · Seedling', 'Web của con'], gs = groups.sort((a, b) => { const x = order.indexOf(a.n), y = order.indexOf(b.n); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
   const names = [...new Set(own.map(t => t.nhom).concat(['Quản lý lớp', 'Tài liệu khoá học', 'Bài hát & video', 'Phụ huynh']))];
   const ed = S.tnEdit, e = ed && ed !== 'new' ? own.find(t => t.id === ed) || {} : {};
   const form = ed ? `<div class="card"><h2>${ed === 'new' ? 'Thêm link' : 'Sửa link'}</h2>
