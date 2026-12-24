@@ -10,8 +10,8 @@
   }
   PB.loadUnitG = async function (u) {
     var R = window.PB_ROOT || '';
-    await loadScript(R + 'data/common.js?v=2412c');
-    await loadScript(R + 'data/' + u.toLowerCase() + '.js?v=2412c');
+    await loadScript(R + 'data/common.js?v=2412d');
+    await loadScript(R + 'data/' + u.toLowerCase() + '.js?v=2412d');
     /* bảng độ giống nhau của các tranh cảnh (không bắt buộc: thiếu thì tranh nhiễu chọn ngẫu nhiên như cũ) */
     try { await loadScript(R + 'data/sim.js?v=2412b'); } catch (e) { /* bỏ qua */ }
     /* giọng Cô Hươu tiếng Việt và lời giới thiệu bài: thiếu file này thì web vẫn chạy, câu Việt dùng giọng máy */
