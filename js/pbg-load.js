@@ -10,10 +10,10 @@
   }
   PB.loadUnitG = async function (u) {
     var R = window.PB_ROOT || '';
-    await loadScript(R + 'data/common.js');
-    await loadScript(R + 'data/' + u.toLowerCase() + '.js');
+    await loadScript(R + 'data/common.js?v=2412');
+    await loadScript(R + 'data/' + u.toLowerCase() + '.js?v=2412');
     /* giọng Cô Hươu tiếng Việt và lời giới thiệu bài: thiếu file này thì web vẫn chạy, câu Việt dùng giọng máy */
-    try { await loadScript(R + 'data/vi.js'); PB.viAudio = (window.PBD.vi && window.PBD.vi.lines) || null; PB.gtb = (window.PBD.vi && window.PBD.vi.gtb) || {}; }
+    try { await loadScript(R + 'data/vi.js?v=2412'); PB.viAudio = (window.PBD.vi && window.PBD.vi.lines) || null; PB.gtb = (window.PBD.vi && window.PBD.vi.gtb) || {}; }
     catch (e) { PB.viAudio = null; PB.gtb = {}; }
     var d = window.PBD.units[u], C = window.PBD.common;
     if (!d) throw new Error('thiếu dữ liệu ' + u);
