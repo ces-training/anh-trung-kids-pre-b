@@ -117,7 +117,7 @@
     for (var i = 0; i < order.length; i++) { code = order[i]; if (C.qaT[code].pool.indexOf(w.w) >= 0) { best = C.qaT[code]; break; } }
     if (!best) return { q: '', a: w.w + '!', both: w.w + '!' };
     var sub = function (t) { return t.replace(/\{w\}/g, w.w).replace(/\{on\}/g, C.on[w.w] || 'On the ' + w.w + '!'); };
-    var q = sub(best.q), a = sub(best.a);
+    var q = PB.fixQ(sub(best.q)), a = PB.fixQ(sub(best.a));
     return { q: q, a: a, both: [q, a].filter(Boolean).join(' ') };
   };
   PB.pastel = ['#ffd6d1', '#fde7b0', '#cdeccf', '#cfe5fb', '#e6d6f7', '#ffd9ec'];

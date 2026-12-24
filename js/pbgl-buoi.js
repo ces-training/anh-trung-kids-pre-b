@@ -181,7 +181,7 @@
   function tprOf(w) { return (COM().tpr || {})[w] || {}; }
   function sent(w) { return PB.sentence(w); }
   function pickN(arr, n) { var o = []; var p = PB.shuffle(arr); while (o.length < n && arr.length) { if (!p.length) p = PB.shuffle(arr); o.push(p.shift()); } return o; }
-  function sub(t, w) { return String(t).replace(/\{w\}/g, w).replace(/\{on\}/g, (COM().on || {})[w] || ('On the ' + w + '!')); }
+  function sub(t, w) { return PB.fixQ(String(t).replace(/\{w\}/g, w).replace(/\{on\}/g, (COM().on || {})[w] || ('On the ' + w + '!'))); }
   function wordCol(w, extra) { var c = el('div', 'pbl-col'); c.appendChild(actPic(w)); c.appendChild(el('div', 'pbl-word', esc(w))); if (extra) c.appendChild(extra); return c; }
   function blockWords(api) { return (api.block.words || []).filter(function (w) { var o = PB.W(w); return o && o.act; }); }
   /* tuần ôn: R1 ôn U1–U6, R2 ôn U7–U12 (unit không có từ riêng thì lấy từ của các unit trong dải) */

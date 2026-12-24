@@ -92,6 +92,8 @@
 
   /* Đọc một câu: ưu tiên file thu của chương trình (unit.audio, khi audioReady), từng đoạn cách nhau bởi ! ? .
      Thiếu file ở bất kỳ đoạn nào thì cả câu dùng giọng máy, để không lẫn hai giọng trong một câu. */
+  /* sửa câu hỏi sinh từ mẫu cho đúng ngữ pháp: at the door/window, in the bath, at home; Where are your ears/eyes/hands/feet */
+  PB.fixQ = function (t) { return String(t).replace(/\bon the (door|window)\b/g, 'at the $1').replace(/\bon the bath\b/g, 'in the bath').replace(/\bon the home\b/g, 'at home').replace(/Where's your (eyes|ears|hands|feet)\b/g, 'Where are your $1'); };
   function normKey(t) { return String(t).toLowerCase().replace(/[’]/g, "'").replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function playFile(url) {
     return new Promise(function (res) {

@@ -19,6 +19,10 @@
     if (vi) path = PB.viPath(l.text);
     else if (l.clip && u.clips && u.clips[l.clip]) path = u.clips[l.clip];
     else if (u.audio && u.audio[normKey(l.text)]) path = u.audio[normKey(l.text)];
+    if (!path && !vi && !l.clip && u.audio) {   /* câu ghép nhiều câu: mọi câu con đã có file thì phát nối nhau (riêng Woof giữ nguyên như chị dặn) */
+      var parts = String(l.text).split(/(?<=[!?.])\s+/).map(normKey).filter(Boolean);
+      if (parts.length > 1 && parts.every(function (k) { return u.audio[k] && k !== 'woof'; })) { if (onFrac) onFrac(0.5); return PB.speak(l.text).then(function () { if (onFrac) onFrac(1); }); }
+    }
     var myRun = PB.run;
     if (!path) { if (onFrac) onFrac(0.5); return tts().then(function () { if (onFrac) onFrac(1); }); }
     return new Promise(function (res) {
