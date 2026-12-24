@@ -124,7 +124,7 @@
     /* 3 tranh để chọn: đúng + 2 trang khác (không lấy trang đúng, không lấy trang đang xem, không lặp tranh) */
     function imgOpts(correctImg, extra, avoid) {
       var bad = [correctImg].concat(avoid || []), seen = {}, cand = pool.filter(function (x) { if (bad.indexOf(x) >= 0 || seen[x]) return false; seen[x] = 1; return true; });
-      var others = shuffle(cand).slice(0, extra || 2), all = shuffle([correctImg].concat(others)); return { srcs: all, right: all.indexOf(correctImg) };
+      var others = PB.pickScenes(correctImg, cand, extra || 2), all = shuffle([correctImg].concat(others)); return { srcs: all, right: all.indexOf(correctImg) };
     }
     if (bk === 'listen_touch' || bk === 'listen_all') {
       for (var i = 0; i < book.length; i++) { var v = await showPage(book[i]); if (!(await playPage(book[i], v, bk === 'listen_all'))) return; }
@@ -185,7 +185,7 @@
       var seen = {}, cand = scenes.filter(function (x) {
         if (x.src !== hit.src || x.img === hit.img || x.texts.indexOf(t) >= 0 || seen[x.img]) return false; seen[x.img] = 1; return true;
       });
-      if (cand.length >= 2) return { kind: 'scene', right: hit.img, others: shuffle(cand).slice(0, 2) .map(function (x) { return x.img; }) };
+      if (cand.length >= 2) return { kind: 'scene', right: hit.img, others: PB.pickScenes({ img: hit.img, text: l.text }, cand.map(function (x) { return { img: x.img, text: x.texts.join(' ') }; }), 2) };
     }
     if (w && w.act && PB.taught(w) && inText(w.w, l.text)) return { kind: 'word', right: w };
     return { kind: hit ? 'sceneview' : 'say', img: hit && hit.img };
@@ -243,9 +243,9 @@
     for (var i = 0; i < fr.length; i++) {
       var f = fr[i], line = { text: f.text, clip: f.clip, who: 'bong' }; hold.innerHTML = '';
       if (st.sm === 'touch') {
-        /* nhiễu: ưu tiên khung khác có LỜI khác (tranh khác ý), rồi mới tới tranh còn lại trong kho */
-        var seenI = {}, diff = fr.filter(function (x) { return x.img !== f.img && NORM(x.text) !== NORM(f.text) && !seenI[x.img] && (seenI[x.img] = 1); }).map(function (x) { return x.img; });
-        var others = shuffle(diff).slice(0, 2); if (others.length < 2) others = others.concat(shuffle(pool.filter(function (x) { return x !== f.img && others.indexOf(x) < 0 && !seenI[x]; })).slice(0, 2 - others.length));
+        /* nhiễu: khung khác có LỜI khác hoặc tranh trong kho; chọn tranh xa nhất và xa nhau nhất (không để 3 tranh cùng một cảnh) */
+        var cands = fr.filter(function (x) { return x.img !== f.img && NORM(x.text) !== NORM(f.text); }).map(function (x) { return { img: x.img, text: x.text }; }).concat(pool.filter(function (x) { return x !== f.img; }));
+        var others = PB.pickScenes({ img: f.img, text: f.text }, cands, 2);
         var srcs = shuffle([f.img].concat(others)); PB.playLine(line);
         var row = await touchPick(ctx, hold, thumbs(srcs), srcs.indexOf(f.img), function () { PB.playLine(line); }); if (!ctx.alive()) return; await wait(300); row.remove();
       } else {

@@ -53,6 +53,34 @@
     });
     return chosen;
   };
+  /* ---------- đáp án nhiễu là TRANH CẢNH (reader, big book, truyện) ----------
+     Tester 24/12: 3 tranh «Hello, friend / girl / boy» đều là hai bé vẫy tay nhau nên không phân biệt được.
+     Độ giống nhau đo sẵn trong data/sim.js (cong-cu/do_do_giong_tranh.py); cặp không có trong bảng = khác hẳn. */
+  PB.sceneDist = function (a, b) {
+    if (a === b) return 0; var S = (window.PBD && window.PBD.sim) || {};
+    if (S[a] && S[a][b] != null) return S[a][b]; if (S[b] && S[b][a] != null) return S[b][a]; return 120;
+  };
+  function textGroups(t) {   /* các nhóm nghĩa (chào hỏi, người, số…) mà câu chạm tới */
+    var low = ' ' + String(t || '').toLowerCase().replace(/[^a-z' ]+/g, ' ') + ' ', out = {};
+    Object.keys(NHOM_CUA).forEach(function (w) { if (low.indexOf(' ' + w + ' ') >= 0) NHOM_CUA[w].forEach(function (g) { out[g] = 1; }); });
+    return out;
+  }
+  function shared(a, b) { var n = 0; Object.keys(a).forEach(function (g) { if (b[g]) n++; }); return n; }
+  /* chọn k tranh nhiễu cho `right` ({img,text} hoặc đường dẫn) từ `cands` (đường dẫn hoặc {img,text}): xa tranh đúng và xa nhau nhất, câu cùng nhóm nghĩa bị trừ điểm; trả về đường dẫn */
+  PB.pickScenes = function (right, cands, k) {
+    var R = typeof right === 'string' ? { img: right, text: '' } : right, gR = textGroups(R.text), seen = {}, pool = [], out = [];
+    (cands || []).forEach(function (c) { c = typeof c === 'string' ? { img: c, text: '' } : c; if (c.img === R.img || seen[c.img]) return; seen[c.img] = 1; pool.push({ img: c.img, g: c.text ? textGroups(c.text) : {} }); });
+    while (out.length < k && pool.length) {
+      var sc = pool.map(function (c) {
+        var d = PB.sceneDist(c.img, R.img); out.forEach(function (o) { d = Math.min(d, PB.sceneDist(c.img, o.img)); });
+        return { c: c, s: d - 20 * shared(c.g, gR) };
+      });
+      var best = Math.max.apply(null, sc.map(function (x) { return x.s; })), lim = Math.min(90, best - 15);
+      var ok = sc.filter(function (x) { return x.s >= lim; }), pick = ok[Math.floor(Math.random() * ok.length)].c;
+      out.push(pick); pool.splice(pool.indexOf(pick), 1);
+    }
+    return out.map(function (x) { return x.img; });
+  };
   /* chọn n từ khác nhau (lật thẻ): không có hai từ dễ nhầm trong cùng ván */
   PB.pickDistinct = function (words, n) {
     var out = [];
