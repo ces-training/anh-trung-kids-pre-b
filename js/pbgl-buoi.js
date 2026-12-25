@@ -474,7 +474,7 @@
   };
 
   /* ---- big book: cô hỏi / con kể ---- */
-  function lineHtml(l) { var who = { bong: 'Bông', leo: 'Leo', huou: 'Cô Hươu', anna: 'Anna', vu: 'Vũ', all: 'Cả lớp', puppy: 'Puppy' }[l.who] || ''; return '<span class="who ' + l.who + '">' + esc(who) + '</span> ' + esc(l.text); }
+  function lineHtml(l) { var who = { bong: 'Bông', leo: 'Leo', huou: 'Cô Hươu', anna: 'Anna', vu: 'Vũ', all: 'Cả lớp', puppy: 'Puppy', me2: 'Mẹ', ong: 'Ông', ba: 'Bà', ke: '📖' }[l.who] || ''; return '<span class="who ' + l.who + '">' + esc(who) + '</span> ' + esc(l.text); }
   KINDS.bb = function (api) {
     var BBd = U().bigbook || {}, pages = BBd.pages || [], mode = api.block.bm;
     if (!pages.length && api.block.half) pages = BBd[api.block.half] || [];
@@ -524,7 +524,8 @@
   KINDS.story = function (api) {
     var ls = ((U().story || {}).lines) || [], RD = ((U().reader || {}).frames) || [], mode = api.block.sm, i = 0, rp = 0, PER = 8;
     if (!guard(api, ls.length || RD.length, 'Tuần này chưa có truyện khung.')) return;
-    function pic(l) { return l && l.pic && PB.W(l.pic).act ? actPic(l.pic) : el('div'); }
+    function pic(l) { if (l && l.tr) { if (!l.tr.r) return el('div'); var tr = el('img', 'pbl-bbimg'); tr.src = PB.mediaUrl(l.tr.r); tr.alt = ''; return tr; }   /* tranh soát tay, khớp câu (data/vai.js) */
+      return l && l.pic && PB.W(l.pic).act ? actPic(l.pic) : el('div'); }
     function draw() {
       api.stage.innerHTML = '';
       if (mode === 'tell') {
@@ -557,7 +558,7 @@
       var ln = el('div', 'pbl-ln', f.text.split(/\s+/).map(function (w) { return '<span class="rw">' + esc(w) + '</span>'; }).join(' ')); tx.appendChild(ln);
       wrap.append(im, tx); api.stage.append(wrap, dots(RD.length, k));
       api.cue('Đọc chung: cô chỉ từng chữ khi nghe giọng mẫu, cả lớp đọc theo; rồi một đôi bạn chỉ chữ cho nhau. Chữ sáng theo giọng.');
-      var go = function () { runSeq(api, [async function () { var w = ln.querySelectorAll('.rw'); await PB.playLine({ text: f.text, clip: f.clip }, function (fr) { var n = fr >= 1 ? 0 : Math.floor(fr * w.length) + 1; [].forEach.call(w, function (x, q) { x.classList.toggle('lit', q < n); }); }); }], 100); };
+      var go = function () { runSeq(api, [async function () { var w = ln.querySelectorAll('.rw'); await PB.playLine({ text: f.text, clip: f.clip, parts: f.parts }, function (fr) { var n = fr >= 1 ? 0 : Math.floor(fr * w.length) + 1; [].forEach.call(w, function (x, q) { x.classList.toggle('lit', q < n); }); }); }], 100); };
       api.bar([{ label: 'Quay lại', icon: '◀', fn: function () { if (k > 0) reader(k - 1); else draw(); }, role: 'prev' }, { label: 'Nghe và chỉ chữ', icon: '🔊', fn: go },
         { label: k >= RD.length - 1 ? 'Phát reader' : 'Khung sau', icon: '▶', fn: function () { reader(k + 1); }, cls: 'primary', role: 'next' }]);
       go();

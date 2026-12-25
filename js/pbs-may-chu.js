@@ -17,7 +17,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---- những khoá trong máy được đồng bộ ---- */
-  function isSync(k) { return /^pb_(done|weak)_[A-Za-z0-9]+$/.test(k) || k === 'pb_xt' || k === 'pb_rate' || k === 'pb_shop_p' || k === 'pb_shop_t0' || k === 'pb_last_unit'; }
+  function isSync(k) { return /^pb_(done|weak|buoc)_[A-Za-z0-9]+$/.test(k) || k === 'pb_xt' || k === 'pb_rate' || k === 'pb_shop_p' || k === 'pb_shop_t0' || k === 'pb_last_unit'; }
   function syncKeys() { var a = []; if (!ls) return a; try { for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (isSync(k)) a.push(k); } } catch (e) { /* bỏ qua */ } return a.sort(); }
 
   /* ---- mở bằng link của bé khác trên cùng máy: cất bản của bé cũ, mở bản của bé mới ---- */
@@ -77,6 +77,7 @@
       var x = (a || {})[k], y = (b || {})[k];
       if (x === undefined) { out[k] = copy(y); return; } if (y === undefined) { out[k] = copy(x); return; }
       if (/^pb_done_/.test(k)) out[k] = uni(x, y);
+      else if (/^pb_buoc_/.test(k)) { out[k] = {}; [x, y].forEach(function (z) { Object.keys(z || {}).forEach(function (n) { out[k][n] = uni(out[k][n], z[n]); }); }); }   /* các bước đã học của từng ngày */
       else if (/^pb_weak_/.test(k)) { var r = (x || []).slice(); (y || []).forEach(function (v) { if (r.indexOf(v) < 0) r.push(v); }); out[k] = r.slice(-30); }
       else if (k === 'pb_xt') {
         x = x || {}; y = y || {};

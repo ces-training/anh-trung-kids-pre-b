@@ -11,7 +11,7 @@
   var WEEKS = PB.WEEKS;
   function wk(id) { return WEEKS.filter(function (w) { return w.id === id; })[0]; }
   function wkIdx(id) { for (var i = 0; i < WEEKS.length; i++) if (WEEKS[i].id === id) return i; return 0; }
-  function realUrl() { return R + 'real/pre-b-u11-preview.html'; }
+  function realUrl() { return R + 'real/pre-b-u11-preview.html?v=2512'; }
 
   function U() { return PB.unit; }
   function uid() { return PB.unit ? PB.unit.unit : 'O'; }
@@ -19,7 +19,7 @@
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
 
-  var S = { done: {}, weak: [], xt: { d: '', ids: [], total: 0 }, stack: [], cur: null, scr: null, root: null, lib: { kind: 'all', scope: 'this' } };
+  var S = { done: {}, buoc: {}, weak: [], xt: { d: '', ids: [], total: 0 }, stack: [], cur: null, scr: null, root: null, lib: { kind: 'all', scope: 'this' } };
   var SCREENS = {};
   var COL = { thetu: '#E3262E', reader: '#7B5CD6', bb: '#2F6FD6', truyen: '#F28C00', hoidap: '#1FA5A0', am: '#3BB273', oxv: '#8A5CD6', game: '#E3262E', yt: '#D6428B', magic: '#7B5CD6', market: '#F28C00', interview: '#1FA5A0', show: '#E3262E', greet: '#3BB273', hi: '#3BB273', bye: '#8A94A0' };
   var EMO = { thetu: '🃏', reader: '📗', bb: '📖', truyen: '🎞️', hoidap: '💬', am: '🔤', oxv: '🔁', game: '🎮', yt: '🎵', magic: '✨', market: '🛒', interview: '🎤', show: '🌟', greet: '👋', hi: '👋', bye: '👋' };
@@ -27,6 +27,10 @@
 
   function days() { return Object.keys(U().days).filter(function (n) { return +n < 900; }).map(Number).sort(function (a, b) { return a - b; }); }
   function isDone(n) { return !!S.done[n]; }
+  /* từng bước đã học: chỉ khi ĐỦ mọi bước thì ngày mới tính là xong (tester 25/12: học mỗi bước cuối mà cả ngày thành xong) */
+  function buocXong(n, i) { return isDone(n) || !!(S.buoc[n] || {})[i]; }
+  function ghiBuoc(n, i) { if (n >= 900) return; (S.buoc[n] = S.buoc[n] || {})[i] = 1; lsSet(key('buoc'), S.buoc); }
+  function buocThieu(n) { var a = [], t = ((U().days[n] || {}).steps || []).length; for (var i = 1; i <= t; i++) if (!buocXong(n, i)) a.push(i); return a; }
   /* sao đã kiếm = mỗi ngày xong 1 sao (cả 15 tuần) + sao xem thêm. Phòng đổi quà dùng đúng số này làm "đã kiếm", không bị trừ khi đổi. */
   function dayCount() { var n = 0; WEEKS.forEach(function (w) { n += Object.keys(w.id === uid() ? S.done : lsGet('pb_done_' + w.id, {})).length; }); return n; }
   function starCount() { return dayCount() + (S.xt.total || 0); }
@@ -42,11 +46,11 @@
   }
 
   /* ---- ghi nhớ: ngày đã xong, từ máy chưa nghe thấy (chỉ trong trình duyệt của bé) ---- */
-  function load() { S.done = lsGet(key('done'), {}); S.weak = lsGet(key('weak'), []); S.xt = lsGet('pb_xt', { d: '', ids: [], total: 0 }); var r = lsGet('pb_rate', 0); if (r) PB.rate = r; }
+  function load() { S.done = lsGet(key('done'), {}); S.buoc = lsGet(key('buoc'), {}); S.weak = lsGet(key('weak'), []); S.xt = lsGet('pb_xt', { d: '', ids: [], total: 0 }); var r = lsGet('pb_rate', 0); if (r) PB.rate = r; }
   var oldSave = PB.saveProgress;
   PB.saveProgress = function (info) {
     try {
-      if (info && info.game === 'day' && info.day && info.day < 900) {
+      if (info && info.game === 'day' && info.day && info.day < 900 && !buocThieu(info.day).length) {
         S.done[info.day] = true; lsSet(key('done'), S.done);
         (PB.dayWeak || []).forEach(function (w) { if (S.weak.indexOf(w) < 0) S.weak.push(w); });
         lsSet(key('weak'), S.weak.slice(-30)); refreshStars();
@@ -306,21 +310,21 @@
   }
   SCREENS.day = function (scr, n) {
     var u = U(), d = u.days[n], w = wk(uid()); scr.classList.add('dayscr');
-    var steps = d.steps || [], done = isDone(n), total = steps.length;
+    var steps = d.steps || [], done = isDone(n), total = steps.length, thieu = buocThieu(n), dau = thieu[0] || 1, dang = !done && thieu.length < total;
     var card = el('div', 'dy-card');
     var pic = picCover(u); pic.classList.add('dy-pic'); card.appendChild(pic);
     var body = el('div', 'dy-body');
     body.appendChild(pill('Tuần ' + w.no + ' · ' + u.unit + ' ' + u.topic + ' · Ngày web ' + n + '/60'));
     body.appendChild(el('h2', null, esc(u.topic) + ' · Ngày ' + n));
     body.appendChild(el('p', 'ls-goal', '<b>Hôm nay con học</b><br>' + esc(goalText(u))));
-    var pr = el('div', 'ls-prog'); pr.innerHTML = '<i style="width:' + (done ? 100 : 0) + '%"></i>'; body.appendChild(pr);
-    var go1 = el('button', 'ls-gonext', '<b aria-hidden="true">▶</b> ' + (done ? 'Chơi lại: Bước 1' : 'Bắt đầu: Bước 1')); go1.type = 'button';
-    go1.onclick = function () { playDay(n, 0); }; body.appendChild(go1);
+    var pr = el('div', 'ls-prog'); pr.innerHTML = '<i style="width:' + (done ? 100 : Math.round(100 * (total - thieu.length) / Math.max(1, total))) + '%"></i>'; body.appendChild(pr);
+    var go1 = el('button', 'ls-gonext', '<b aria-hidden="true">▶</b> ' + (done ? 'Chơi lại: Bước 1' : dang ? 'Học tiếp: Bước ' + dau : 'Bắt đầu: Bước 1')); go1.type = 'button';
+    go1.onclick = function () { playDay(n, dang ? dau : 0); }; body.appendChild(go1);
     body.appendChild(el('div', 'dy-parent', 'Bố mẹ: ' + total + ' bước ngắn, khoảng ' + (d.min || 12) + ' phút, bé chơi một mình. Ở bước có 🎤, ba mẹ ngồi cạnh nghe bé nói. Cần xem lại thì bấm “Ba mẹ”.'));
     card.appendChild(body);
     var tiles = el('div', 'dy-tiles');
     steps.forEach(function (s, i) {
-      tiles.appendChild(tile({ tc: COL[s.t] || '#2F6FD6', pic: tilePic(s), label: 'Bước ' + (i + 1) + ' · ' + stepName(s), small: stepSmall(s), state: done ? 'done' : (i === 0 ? 'now' : ''), badge: done ? '✓' : '', onclick: function () { playDay(n, i + 1); } }));
+      tiles.appendChild(tile({ tc: COL[s.t] || '#2F6FD6', pic: tilePic(s), label: 'Bước ' + (i + 1) + ' · ' + stepName(s), small: stepSmall(s), state: buocXong(n, i + 1) ? 'done' : (i + 1 === dau ? 'now' : ''), badge: buocXong(n, i + 1) ? '✓' : '', onclick: function () { playDay(n, i + 1); } }));
     });
     scr.append(card, tiles);   /* không thêm ô xám «Xong ngày» cho đủ hàng: tester báo là ô thừa */
   };
@@ -349,11 +353,13 @@
   }
   function playDay(n, from) { go('play', { day: n, from: from || 0 }); }
   SCREENS.play = function (scr, a) {
-    var cur = a.from || 0, total = (U().days[a.day].steps || []).length;
+    var cur = a.from || 0, total = (U().days[a.day].steps || []).length, daXong = isDone(a.day), hoc = a.day < 900 && a.to == null;
     function exit() { if (a.day === 999) back(); else leaveToDay(a.day); }
     lessonShell(scr, function (host, cap, restart) {
       PB.runDayG(host, a.day, {
         from: restart ? cur : (a.from || 0), to: a.to,
+        onXong: hoc ? function (k) { ghiBuoc(a.day, k); } : null, thieu: hoc ? function () { return buocThieu(a.day); } : null,
+        boQua: hoc && !daXong ? function (k) { return buocXong(a.day, k); } : null,
         onStep: function (k, s) { cur = k; cap.textContent = k === 0 ? 'Ngày ' + a.day + ' · Chào' : (k > total ? 'Ngày ' + a.day + ' · Tạm biệt' : 'Ngày ' + a.day + ' · Bước ' + k + '/' + total + ' · ' + stepName(s)); },
         onExit: function () { PB.stopAudio(); exit(); }
       });

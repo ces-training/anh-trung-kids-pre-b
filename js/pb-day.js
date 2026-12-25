@@ -14,10 +14,17 @@
   function viKey(t) { return String(t).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim(); }
   PB.viPath = function (t) { var m = PB.viAudio; return (m && m[viKey(t)]) || null; };
   PB.playLine = function (l, onFrac) {
+    /* câu có nhiều người nói (reader hỏi – đáp): phát lần lượt từng người, đúng tệp giọng của người đó (data/vai.js) */
+    if (l.parts && l.parts.length) {
+      var run0 = PB.run, nghe0 = PB.lanNghe, lan0 = (PB.lanPhat = (PB.lanPhat || 0) + 1); if (l.parts.length > 1 && onFrac) onFrac(0.5);
+      return l.parts.reduce(function (p, x) { return p.then(function () { if (run0 === PB.run && lan0 === PB.lanPhat && nghe0 === PB.lanNghe) return PB.playLine({ who: x[0], text: x[1], path: x[2] }, l.parts.length > 1 ? null : onFrac); }); }, Promise.resolve()).then(function () { if (onFrac) onFrac(1); });
+    }
     var u = PB.unit, path = null, vi = l.lang === 'vi';
     function tts() { return PB.speakTTS(l.text, vi ? { lang: 'vi-VN' } : undefined); }
     if (vi) path = PB.viPath(l.text);
+    else if (l.path) path = l.path;
     else if (l.clip && u.clips && u.clips[l.clip]) path = u.clips[l.clip];
+    else if (l.who && PB.giongCua && PB.giongCua(l.who, l.text)) path = PB.giongCua(l.who, l.text);
     else if (u.audio && u.audio[normKey(l.text)]) path = u.audio[normKey(l.text)];
     if (!path && !vi && !l.clip && u.audio) {   /* câu ghép nhiều câu: mọi câu con đã có file thì phát nối nhau (riêng Woof giữ nguyên như chị dặn) */
       var parts = String(l.text).split(/(?<=[!?.])\s+/).map(normKey).filter(Boolean);

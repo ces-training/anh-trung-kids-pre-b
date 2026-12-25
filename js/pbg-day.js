@@ -6,14 +6,17 @@
 (function () {
   'use strict';
   var PB = window.PB, el = PB.el, wait = PB.wait, shuffle = PB.shuffle, S = {};
-  var WHO = { bong: 'Bông', leo: 'Leo', huou: 'Cô Hươu', anna: 'Anna', vu: 'Vũ', all: 'Cả lớp', puppy: 'Puppy', me2: 'Mẹ', ong: 'Ông', ba: 'Bà' };
+  var WHO = { bong: 'Bông', leo: 'Leo', huou: 'Cô Hươu', anna: 'Anna', vu: 'Vũ', all: 'Cả lớp', puppy: 'Puppy', me2: 'Mẹ', ong: 'Ông', ba: 'Bà', ke: '📖' };
   PB.WHO = WHO;
 
   /* ---------- tiện ích ---------- */
   function lineBox(l) { return el('div', 'pbg-ln', '<span class="who ' + l.who + '">' + (WHO[l.who] || '') + '</span> ' + PB.esc(l.text)); }
   /* Khung reader có hai câu hỏi-đáp trong một dòng («What's your name? I'm Anna.»): tách thành hai bong bóng, tiếng vẫn là một tệp.
-     Không gắn tên người nói vì dữ liệu reader không ghi ai nói câu nào. (Tester báo 24/12: cần tách hội thoại.) */
+     Khi có data/vai.js thì ghi đúng tên từng người; không có thì chỉ hiện ❓💬. (Tester báo 24/12: cần tách hội thoại.) */
   function readerBox(l) {
+    if (l.parts && l.parts.length) {   /* có bảng vai: mỗi câu một bong bóng, ghi đúng người nói */
+      var hop = el('div', 'pbg-lns'); l.parts.forEach(function (x) { hop.appendChild(lineBox({ who: x[0], text: x[1] })); }); return hop;
+    }
     var parts = String(l.text).split(/(?<=[.!?])\s+/).filter(Boolean);
     if (parts.length < 2 || !/\?$/.test(parts[0])) return lineBox(l);
     var box = el('div', 'pbg-lns');
@@ -34,8 +37,8 @@
       nodes.forEach(function (n, i) {
         n.onclick = function () {
           if (done || !ctx.alive()) return;
-          if (i === right) { done = true; PB.setReplay(null); n.classList.add('right'); PB.sfx.ok(); PB.confetti(ctx.play); res(row); }
-          else { n.classList.add('wob'); PB.sfx.no(); setTimeout(function () { n.classList.remove('wob'); }, 500); replay && replay(); }
+          if (i === right) { done = true; PB.lanNghe = (PB.lanNghe || 0) + 1; if (replay) PB.stopAudio(); PB.setReplay(null); n.classList.add('right'); PB.sfx.ok(); PB.confetti(ctx.play); res(row); }
+          else { n.classList.add('wob'); PB.sfx.no(); setTimeout(function () { n.classList.remove('wob'); }, 500); if (replay) { PB.stopAudio(); replay(); } }
         };
         row.appendChild(n);
       });
@@ -48,6 +51,9 @@
     var wrap = el('div', 'pbg-bb'), tx = el('div', 'pbg-bbtx'), boxes = p.lines.map(function (l) { var b = lineBox(l); if (hideText) b.classList.add('hid'); tx.appendChild(b); return b; });
     wrap.append(img(p.img, 'pbg-bbimg'), tx); return { wrap: wrap, boxes: boxes };
   }
+  /* tranh nhiễu đã soát bằng mắt cho từng tranh (data/vai.js → hoi): không cùng nghĩa, không cùng cảnh với tranh đúng */
+  function khop(src) { var V = window.PBD && window.PBD.vai; return (V && V.hoi[src]) || null; }
+  function tron(right, o) { var all = shuffle([right].concat(o)); return { srcs: all, right: all.indexOf(right) }; }
   function thumbs(srcs) { return srcs.map(function (s, i) { var b = el('button', 'pbg-opt thumb'); b.type = 'button'; b.setAttribute('aria-label', 'trang ' + (i + 1)); b.appendChild(img(s)); return b; }); }
 
   /* ---------- chào đầu ngày và tạm biệt ---------- */
@@ -92,14 +98,24 @@
   function dedupeQs(qs) {   /* bỏ cặp hỏi-đáp trùng y hệt (tester thấy «Are you a boy?» 3 lần liền) */
     var seen = {}; return (qs || []).filter(function (q) { var k = NORM(q.q) + '|' + NORM(q.a); if (seen[k]) return false; seen[k] = 1; return true; });
   }
+  /* Người hỏi và người đáp: lấy theo GIỌNG THẬT của câu, và hai người phải khác nhau (tester 25/12: nhãn Leo mà giọng Bông; Bông tự chào Bông). */
+  var HOI = ['leo', 'huou', 'me2', 'anna', 'vu', 'bong'], DAP = ['bong', 'all', 'huou', 'leo', 'anna', 'vu'];
+  function capThoai(q) {
+    if (!PB.aiNoi) return { h: { text: spoken(q.q || ''), who: 'leo' }, hn: 'Leo: ', d: { text: spoken(q.a), who: 'bong' }, dn: 'Bông: ', dt: q.a.split(' / ')[0] };
+    var h = q.q ? PB.aiNoi(spoken(q.q), HOI) : { who: null }, ten = /_/.test(q.a), dt = q.a.split(' / ')[0], d;
+    if (ten && h.who === 'bong') { dt = "I'm Leo."; d = PB.aiNoi(dt, ['leo']); }   /* Bông hỏi tên thì Leo đáp */
+    else { if (ten) dt = spoken(q.a); d = PB.aiNoi(spoken(q.a), DAP.filter(function (w) { return w !== h.who; })); if (!d.who) d = PB.aiNoi(spoken(q.a), DAP); }
+    return { h: h, hn: h.who ? WHO[h.who] + ': ' : '', d: d, dn: d.who && d.who !== h.who ? WHO[d.who] + ': ' : '🔊 ', dt: dt };
+  }
   async function turns(ctx, qs, magic) {
     qs = dedupeQs(qs); var hold = el('div', 'pbg-hold'), bub = el('div', 'pb-bubble'), a = area(ctx); ctx.play.insertBefore(bub, a); ctx.play.insertBefore(hold, a);
     for (var i = 0; i < qs.length; i++) {
       var q = qs[i]; hold.innerHTML = ''; if (q.w) hold.appendChild(wordCard(q.w, true));
-      if (q.q) { bub.textContent = 'Leo: ' + q.q; PB.setReplay(function (t) { return function () { PB.playLine({ text: spoken(t), who: 'leo' }); }; }(q.q)); await PB.playLine({ text: spoken(q.q), who: 'leo' }); if (!ctx.alive()) return; }
+      var c = capThoai(q);
+      if (q.q) { bub.textContent = c.hn + q.q; PB.setReplay(function (x) { return function () { PB.playLine(x); }; }(c.h)); await PB.playLine(c.h); if (!ctx.alive()) return; }
       bub.textContent = (q.q ? 'Con nói: ' : 'Con nói: ') + q.a.split(' / ')[0]; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
       if (magic) { var sp = el('div', 'pbg-sparkle', '✨'); hold.appendChild(sp); PB.sfx.ok(); PB.confetti(ctx.play); }
-      bub.textContent = 'Bông: ' + q.a.split(' / ')[0]; await PB.playLine({ text: spoken(q.a), who: 'bong' }); if (!ctx.alive()) return; await wait(300);
+      bub.textContent = c.dn + c.dt; await PB.playLine(c.d); if (!ctx.alive()) return; await wait(300);
     }
     bub.remove();
   }
@@ -108,8 +124,9 @@
   S.interview = async function (ctx, st) {
     var qs = dedupeQs(st.qs), hold = el('div', 'pbg-hold'), bub = el('div', 'pb-bubble'), a = area(ctx); ctx.play.insertBefore(bub, a); ctx.play.insertBefore(hold, a);
     for (var i = 0; i < qs.length; i++) {
-      hold.innerHTML = ''; var q = qs[i]; bub.textContent = 'Leo: ' + (q.q || q.a.split(' / ')[0]) + '  (' + (i + 1) + '/' + qs.length + ')';
-      await PB.playLine({ text: spoken(q.q || q.a), who: 'leo' }); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
+      hold.innerHTML = ''; var q = qs[i], ai = PB.aiNoi ? PB.aiNoi(spoken(q.q || q.a), HOI) : { text: spoken(q.q || q.a), who: 'leo' };
+      bub.textContent = (ai.who ? WHO[ai.who] + ': ' : '') + (q.q || q.a.split(' / ')[0]) + '  (' + (i + 1) + '/' + qs.length + ')';
+      await PB.playLine(ai); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
     }
     ctx.next('Xong phỏng vấn');
   };
@@ -131,7 +148,8 @@
     }
     if (bk === 'listen_touch') {
       for (var j = 0; j < ps.length; j++) {
-        hold.innerHTML = ''; var line = ps[j].lines[ps[j].lines.length - 1], o = imgOpts(ps[j].img), nodes = thumbs(o.srcs), bub = el('div', 'pb-bubble', PB.esc(line.text)); hold.appendChild(bub);
+        var kh = khop(ps[j].img); if (PB.unit && window.PBD.vai && !kh) continue;   /* trang không có câu nào chỉ đúng riêng nó: không hỏi */
+        hold.innerHTML = ''; var line = ps[j].lines[kh ? kh.i : ps[j].lines.length - 1], o = kh ? tron(ps[j].img, kh.o) : imgOpts(ps[j].img), nodes = thumbs(o.srcs); hold.appendChild(lineBox(line));
         var rep = function (l) { return function () { PB.playLine(l); }; }(line); PB.playLine(line);
         var row = await touchPick(ctx, hold, nodes, o.right, rep); if (!ctx.alive()) return; await wait(500); row.remove();
       }
@@ -141,8 +159,8 @@
         var idx = book.map(function (x) { return x.img; }).indexOf(ps[k].img), nx = book[Math.min(idx + 1, book.length - 1)];
         if (revealed !== ps[k]) { v2 = await showPage(ps[k]); if (!(await playPage(ps[k], v2))) return; }
         if (nx.img === ps[k].img) continue;   /* trang cuối sách: không còn trang sau để đoán */
-        var o2 = imgOpts(nx.img, 2, [ps[k].img]), bub2 = el('div', 'pb-bubble', '❓'); hold.appendChild(bub2);
-        var row2 = await touchPick(ctx, hold, thumbs(o2.srcs), o2.right, function (pg, vv) { return function () { playPage(pg, vv, true); }; }(ps[k], v2)); if (!ctx.alive()) return;
+        var kh2 = khop(nx.img), o2 = kh2 && kh2.o.indexOf(ps[k].img) < 0 ? tron(nx.img, kh2.o) : imgOpts(nx.img, 2, [ps[k].img]), bub2 = el('div', 'pb-bubble', '❓'); hold.appendChild(bub2);
+        var row2 = await touchPick(ctx, hold, thumbs(o2.srcs), o2.right, function (pg) { return async function () { var toi = PB.lanNghe = (PB.lanNghe || 0) + 1, run = PB.run; for (var z = 0; z < pg.lines.length; z++) { if (toi !== PB.lanNghe || run !== PB.run) return; await PB.playLine(pg.lines[z]); } }; }(ps[k])); if (!ctx.alive()) return;
         row2.remove(); bub2.remove(); var vn = await showPage(nx); if (!(await playPage(nx, vn, true))) return; revealed = nx; v2 = vn; await wait(300);
       }
     } else if (bk === 'cloze') {
@@ -180,6 +198,8 @@
     return out;
   }
   function truyenPlan(l, scenes, words) {
+    /* bảng soát tay (25/12): tr.r = tranh đúng, tr.o = 2 tranh nhiễu; chỉ có r = xem tranh rồi nói theo; không có r = không hiện tranh */
+    if (l.tr) return l.tr.o ? { kind: 'scene', right: l.tr.r, others: l.tr.o } : { kind: l.tr.r ? 'sceneview' : 'say', img: l.tr.r };
     var t = NORM(l.text), w = PB.W(l.pic), hit = scenes.filter(function (x) { return x.texts.indexOf(t) >= 0; })[0];
     if (hit) {
       var seen = {}, cand = scenes.filter(function (x) {
@@ -241,12 +261,14 @@
     if (!fr.length) { ctx.next(); return; }
     PB.preload(fr.map(function (x) { return x.img; }).concat(pool));
     for (var i = 0; i < fr.length; i++) {
-      var f = fr[i], line = { text: f.text, clip: f.clip, who: 'bong' }; hold.innerHTML = '';
-      if (st.sm === 'touch') {
+      var f = fr[i], line = { text: f.text, clip: f.clip, who: f.parts ? f.parts[0][0] : 'bong', parts: f.parts }, kr = khop(f.img); hold.innerHTML = '';
+      if (st.sm === 'touch' && !kr && f.parts) {   /* câu không chỉ ra được đúng một tranh («What's this?», «Look!»…): xem tranh, nghe và nói theo */
+        var bx = readerBox(line); hold.append(img(f.img, 'pbg-bbimg'), bx); PB.setReplay(function (l) { return function () { PB.playLine(l); }; }(line)); await hl(line, bx); if (!ctx.alive()) return; await PB.micTurn(ctx, a); if (!ctx.alive()) return;
+      } else if (st.sm === 'touch') {
         /* nhiễu: khung khác có LỜI khác hoặc tranh trong kho; chọn tranh xa nhất và xa nhau nhất (không để 3 tranh cùng một cảnh) */
         var cands = fr.filter(function (x) { return x.img !== f.img && NORM(x.text) !== NORM(f.text); }).map(function (x) { return { img: x.img, text: x.text }; }).concat(pool.filter(function (x) { return x !== f.img; }));
-        var others = PB.pickScenes({ img: f.img, text: f.text }, cands, 2);
-        var srcs = shuffle([f.img].concat(others)); PB.playLine(line);
+        var others = kr ? kr.o : PB.pickScenes({ img: f.img, text: f.text }, cands, 2);
+        var srcs = shuffle([f.img].concat(others)); hold.appendChild(readerBox(line)); PB.playLine(line);
         var row = await touchPick(ctx, hold, thumbs(srcs), srcs.indexOf(f.img), function () { PB.playLine(line); }); if (!ctx.alive()) return; await wait(300); row.remove();
       } else {
         var box = readerBox(line); box.classList.add('hid'); hold.append(img(f.img, 'pbg-bbimg'), box); await PB.micTurn(ctx, a); if (!ctx.alive()) return; box.classList.remove('hid'); PB.setReplay(function () { PB.playLine(line); }); await hl(line, box); if (!ctx.alive()) return;
@@ -352,13 +374,26 @@
     function go() {
       if (opts.to != null && k >= opts.to) { PB.stopAudio(); if (opts.onExit) opts.onExit(); return; }
       if (k >= steps.length) return finish();
+      if (steps[k].t === 'bye' && opts.thieu && opts.thieu().length) return conThieu(opts.thieu());   /* còn bước chưa học: chưa tạm biệt, chưa tính xong ngày */
       if (opts.onStep) { try { opts.onStep(k, steps[k], steps.length); } catch (e) { /* bỏ qua */ } }
-      var st = steps[k], next = function () { k++; go(); };
+      var st = steps[k], next = function () {
+        if (opts.onXong && st.t !== 'hi' && st.t !== 'bye') opts.onXong(k);
+        k++; if (opts.boQua) while (k < steps.length - 1 && opts.boQua(k)) k++;   /* bước đã học rồi thì đi tiếp tới bước chưa học */
+        go();
+      };
       if (st.t === 'game') { PB.stopAudio(); PB.newRun(); host.dataset.step = 'game:' + st.game; var g = el('div'); host.innerHTML = ''; host.appendChild(g); PB.start(g, st.game, { day: dayNo, words: st.words, onExit: next }); return; }
       st.chips = [[ICON[st.t] || '•', PB.stepName(st)]]; st.parent = st.label || '';
       var ctx = PB.stepFrame(host, st, k, steps.length, next, dayNo); host.dataset.step = st.t + (st.bk ? ':' + st.bk : '') + (st.sm ? ':' + st.sm : '');
+      if (opts.onXong && st.t !== 'hi' && st.t !== 'bye') { var hienSao = ctx.next, kNay = k; ctx.next = function (l) { opts.onXong(kNay); hienSao(l); }; }   /* hiện ngôi sao là đã học xong bước, kể cả khi bé thoát ngay ở đó */
       var fn = S[st.t]; if (!fn) { ctx.play.textContent = '…'; return; }
       Promise.resolve(fn(ctx, st)).catch(function (e) { if (window.console) console.warn('bước lỗi', st.t, e); ctx.play.textContent = 'Có lỗi nhỏ. Con bấm Tiếp nhé.'; ctx.next(); });
+    }
+    function conThieu(ds) {
+      PB.stopAudio(); PB.newRun(); host.innerHTML = ''; host.dataset.step = 'thieu'; var stage = el('section', 'pb-stage'), play = el('div', 'pb-play'), e = el('div', 'pb-end');
+      e.innerHTML = '<div class="pb-star" aria-hidden="true">👏</div><div class="pb-endt">Còn ' + ds.length + ' bước nữa!</div><p>Bước ' + ds.join(', ') + '</p>';
+      var row = el('div', 'pb-row'), tiep = el('button', 'pb-btn primary', '<b aria-hidden="true">▶</b>Học tiếp: Bước ' + ds[0]), nghi = el('button', 'pb-btn', 'Để sau');
+      tiep.type = nghi.type = 'button'; tiep.onclick = function () { k = ds[0]; go(); }; nghi.onclick = function () { if (opts.onExit) opts.onExit(); };
+      row.append(tiep, nghi); e.appendChild(row); play.appendChild(e); stage.appendChild(play); host.appendChild(stage); PB.sfx.ok();
     }
     function finish() {
       PB.stopAudio(); host.innerHTML = ''; var stage = el('section', 'pb-stage'), play = el('div', 'pb-play'), e = el('div', 'pb-end');

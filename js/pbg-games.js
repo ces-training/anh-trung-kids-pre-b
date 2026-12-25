@@ -15,14 +15,16 @@
      Mỗi nhóm dưới đây: trong một lượt chọn chỉ được có MỘT từ của nhóm. (Tester báo 24/12: đáp án nhiễu trùng nghĩa, hỏi từ chưa học.) */
   var ORDER = ['O', 'U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'R1', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12', 'R2'];
   var NHOM = {
-    chao: ['hi', 'hello', 'bye-bye', 'goodbye', 'good morning', 'five', 'no'],
+    chao: ['hi', 'hello', 'bye-bye', 'goodbye', 'good morning', 'five', 'ten', 'no', 'hands'],   /* đều là giơ bàn tay */
     so: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'name', 'how many', 'how old are you'],
     nguoi: ['boy', 'girl', 'friend', 'teacher', 'mommy', 'daddy', 'baby', 'brother', 'sister', 'grandma', 'grandpa', 'family'],
     camxuc: ['happy', 'smile', 'sad', 'angry', 'tired', 'sleepy', 'hungry'],
     thoitiet: ['sunny', 'hot', 'rainy', 'cloudy', 'windy', 'cold'],
     cothe: ['head', 'eyes', 'ears', 'nose', 'mouth', 'hands', 'feet', 'touch', 'look', 'listen'],
     sinhnhat: ['birthday', 'cake'],
-    tuthe: ['sit down', 'stand up']
+    chimat: ['look', 'smile', 'eyes'],   /* đều là chỉ tay lên má, mắt */
+    ghe: ['sit down', 'stand up', 'chair'], ban: ['desk', 'table'], giuong: ['bed', 'sleepy'], cho: ['dog', 'touch', 'puppy'],
+    dochoi: ['ball', 'toy', 'how many', 'blue'], tao: ['apple', 'red'], chuoi: ['banana', 'yellow'], cam: ['juice', 'orange'], banh: ['cake', 'pink'], ech: ['frog', 'green'], tho: ['rabbit', 'white'], meo: ['cat', 'black']
   };
   var NHOM_CUA = {}; Object.keys(NHOM).forEach(function (g) { NHOM[g].forEach(function (w) { (NHOM_CUA[w] = NHOM_CUA[w] || []).push(g); }); });
   PB.taught = function (w) {   /* từ đã học tới unit đang học? */
@@ -196,12 +198,16 @@
     ctx.play.append(say1, pic, area, row); ctx.setDots(TOTAL);
     async function round() {
       if (!ctx.alive()) return;
-      var cur = queue.shift(); if (!cur) { ctx.finish('Con nói giỏi lắm!', 'Con đã nói theo Leo ' + (TOTAL - 1) + ' lần.'); return; }
+      var cur = queue.shift(); if (!cur) { ctx.finish('Con nói giỏi lắm!', 'Con đã nói theo bạn ' + (TOTAL - 1) + ' lần.'); return; }
       var s = PB.sentence(cur); pic.innerHTML = ''; pic.appendChild(PB.actPic(cur)); area.innerHTML = '';
-      PB.setReplay(function () { PB.speak((s.q ? s.q + ' ' : '') + s.a); });
+      /* nhãn người nói lấy theo giọng thật (tester 25/12: ghi Leo mà giọng Bông) */
+      var N = PB.aiNoi, UU = ['leo', 'huou', 'me2', 'anna', 'vu', 'bong', 'all'], h = s.q ? (N ? N(s.q, UU) : { text: s.q, who: 'leo' }) : null, d = N ? N(s.a, UU.filter(function (w) { return !h || w !== h.who; })) : { text: s.a, who: 'leo' };
+      if (N && !d.who) d = N(s.a, UU);
+      var ten = function (x) { return x.who && PB.WHO && PB.WHO[x.who] ? PB.WHO[x.who] + ': ' : '🔊 '; }, noi = function (x) { return x.who ? PB.playLine(x) : PB.speak(x.text); };
+      PB.setReplay(async function () { if (h) await noi(h); await noi(d); });
       if (first) await ctx.intro(); if (!ctx.alive()) return;
-      if (s.q) { say1.textContent = 'Leo: ' + s.q; await PB.speak(s.q); if (!ctx.alive()) return; }
-      say1.textContent = 'Leo: ' + (s.a); await PB.speak(s.a); if (!ctx.alive()) return;
+      if (s.q) { say1.textContent = ten(h) + s.q; await noi(h); if (!ctx.alive()) return; }
+      say1.textContent = ten(d) + s.a; await noi(d); if (!ctx.alive()) return;
       if (first) { first = false; await wait(700); round(); return; }
       say1.textContent = 'Con nói: ' + s.a; await PB.micTurn(ctx, area); if (!ctx.alive()) return;
       done = Math.min(done + 1, TOTAL - 1); ctx.markDots(done); PB.sfx.ok(); PB.confetti(ctx.play); await wait(500); round();

@@ -1,0 +1,1742 @@
+{
+"PB-RD-00-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Hi, Puppy!",
+"trung": ""
+},
+"PB-RD-00-1-1": {
+"vai": "Puppy",
+"cau": "Hi, Bông!",
+"trung": ""
+},
+"PB-RD-00-2-1": {
+"vai": "Puppy",
+"cau": "Hi, Leo!",
+"trung": ""
+},
+"PB-RD-00-3-1": {
+"vai": "Puppy",
+"cau": "Hi, Anna!",
+"trung": ""
+},
+"PB-RD-00-4-1": {
+"vai": "Puppy",
+"cau": "Hi, Vũ!",
+"trung": ""
+},
+"PB-RD-00-5-1": {
+"vai": "Puppy",
+"cau": "Hi?",
+"trung": ""
+},
+"PB-RD-00-6-1": {
+"vai": "Bông",
+"cau": "Look!",
+"trung": ""
+},
+"PB-RD-00-7-1": {
+"vai": "Puppy",
+"cau": "Hi, Puppy!",
+"trung": ""
+},
+"PB-RD-00-8-1": {
+"vai": "Bông",
+"cau": "Bye-bye, Puppy!",
+"trung": ""
+},
+"PB-RD-01-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Hello, Boy?",
+"trung": ""
+},
+"PB-RD-01-1-1": {
+"vai": "Bông",
+"cau": "Hello, teacher!",
+"trung": ""
+},
+"PB-RD-01-2-1": {
+"vai": "Bông",
+"cau": "Hello, friend!",
+"trung": ""
+},
+"PB-RD-01-3-1": {
+"vai": "Bông",
+"cau": "Hello, girl!",
+"trung": ""
+},
+"PB-RD-01-4-1": {
+"vai": "Bông",
+"cau": "Hello, boy!",
+"trung": ""
+},
+"PB-RD-01-5-1": {
+"vai": "Bông",
+"cau": "Hello, boy!",
+"trung": "PB-RD-01-4-1"
+},
+"PB-RD-01-6-1": {
+"vai": "Bông",
+"cau": "Hello? Hello?",
+"trung": ""
+},
+"PB-RD-01-7-1": {
+"vai": "Leo",
+"cau": "No!",
+"trung": ""
+},
+"PB-RD-01-8-1": {
+"vai": "Bông",
+"cau": "Goodbye, boy!",
+"trung": ""
+},
+"PB-BB-01-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Hello, Teacher?",
+"trung": ""
+},
+"PB-BB-01-1-1": {
+"vai": "Leo",
+"cau": "Hello, teacher?",
+"trung": ""
+},
+"PB-BB-01-1-2": {
+"vai": "cô Hươu",
+"cau": "Yes! Hello, Leo!",
+"trung": ""
+},
+"PB-BB-01-2-1": {
+"vai": "Leo",
+"cau": "Hello, teacher?",
+"trung": "PB-BB-01-1-1"
+},
+"PB-BB-01-2-2": {
+"vai": "Bông",
+"cau": "No! Hello, Leo!",
+"trung": ""
+},
+"PB-BB-01-3-1": {
+"vai": "Leo",
+"cau": "Hello, friend?",
+"trung": ""
+},
+"PB-BB-01-3-2": {
+"vai": "Anna",
+"cau": "Yes! Hello!",
+"trung": ""
+},
+"PB-BB-01-4-1": {
+"vai": "Leo",
+"cau": "Hello, boy?",
+"trung": ""
+},
+"PB-BB-01-4-2": {
+"vai": "Vũ",
+"cau": "Yes! Hello!",
+"trung": ""
+},
+"PB-BB-01-5-1": {
+"vai": "Leo",
+"cau": "Hello, boy?",
+"trung": "PB-BB-01-4-1"
+},
+"PB-BB-01-5-2": {
+"vai": "Bông",
+"cau": "No!",
+"trung": ""
+},
+"PB-BB-01-5-3": {
+"vai": "Puppy",
+"cau": "Woof!",
+"trung": ""
+},
+"PB-BB-01-6-1": {
+"vai": "đồng thanh",
+"cau": "Goodbye, teacher!",
+"trung": ""
+},
+"PB-BB-01-6-2": {
+"vai": "cô Hươu",
+"cau": "Goodbye!",
+"trung": ""
+},
+"PB-BB-01-7-1": {
+"vai": "Leo",
+"cau": "Goodbye, friend!",
+"trung": ""
+},
+"PB-BB-01-7-2": {
+"vai": "Anna",
+"cau": "Goodbye, Leo!",
+"trung": ""
+},
+"PB-BB-01-8-1": {
+"vai": "Leo",
+"cau": "Goodbye, Puppy!",
+"trung": ""
+},
+"PB-BB-01-8-2": {
+"vai": "Puppy",
+"cau": "Woof!",
+"trung": "PB-BB-01-5-3"
+},
+"PB-RD-02-bìa-1": {
+"vai": "cô Hươu",
+"cau": "How Old Is Puppy?",
+"trung": ""
+},
+"PB-RD-02-1-1": {
+"vai": "Bông",
+"cau": "What's your name?",
+"trung": ""
+},
+"PB-RD-02-1-2": {
+"vai": "Leo",
+"cau": "I'm Leo.",
+"trung": ""
+},
+"PB-RD-02-2-1": {
+"vai": "Bông",
+"cau": "How old are you?",
+"trung": ""
+},
+"PB-RD-02-2-2": {
+"vai": "Leo",
+"cau": "I'm five.",
+"trung": ""
+},
+"PB-RD-02-3-1": {
+"vai": "Bông",
+"cau": "What's your name?",
+"trung": "PB-RD-02-1-1"
+},
+"PB-RD-02-3-2": {
+"vai": "Anna",
+"cau": "I'm Anna.",
+"trung": ""
+},
+"PB-RD-02-4-1": {
+"vai": "Bông",
+"cau": "How old are you?",
+"trung": "PB-RD-02-2-1"
+},
+"PB-RD-02-4-2": {
+"vai": "Anna",
+"cau": "I'm four.",
+"trung": ""
+},
+"PB-RD-02-5-1": {
+"vai": "Bông",
+"cau": "What's your name?",
+"trung": "PB-RD-02-1-1"
+},
+"PB-RD-02-5-2": {
+"vai": "Puppy",
+"cau": "Woof!",
+"trung": "PB-BB-01-5-3"
+},
+"PB-RD-02-6-1": {
+"vai": "Bông",
+"cau": "How old are you?",
+"trung": "PB-RD-02-2-1"
+},
+"PB-RD-02-6-2": {
+"vai": "Puppy",
+"cau": "Woof! Woof!",
+"trung": ""
+},
+"PB-RD-02-7-1": {
+"vai": "Bông",
+"cau": "One, two, three, four, five, six, seven, eight, nine, ten!",
+"trung": ""
+},
+"PB-RD-02-8-1": {
+"vai": "đồng thanh",
+"cau": "A birthday cake! Happy birthday, Puppy!",
+"trung": ""
+},
+"PB-BB-02-bìa-1": {
+"vai": "cô Hươu",
+"cau": "How Old Are You?",
+"trung": ""
+},
+"PB-BB-02-1-1": {
+"vai": "Bông",
+"cau": "What's your name?",
+"trung": "PB-RD-02-1-1"
+},
+"PB-BB-02-1-2": {
+"vai": "Leo",
+"cau": "I'm Leo.",
+"trung": "PB-RD-02-1-2"
+},
+"PB-BB-02-2-1": {
+"vai": "Bông",
+"cau": "How old are you?",
+"trung": "PB-RD-02-2-1"
+},
+"PB-BB-02-2-2": {
+"vai": "Leo",
+"cau": "I'm five!",
+"trung": ""
+},
+"PB-BB-02-3-1": {
+"vai": "Bông",
+"cau": "What's your name?",
+"trung": "PB-RD-02-1-1"
+},
+"PB-BB-02-3-2": {
+"vai": "Anna",
+"cau": "I'm Anna.",
+"trung": "PB-RD-02-3-2"
+},
+"PB-BB-02-4-1": {
+"vai": "Bông",
+"cau": "How old are you? Two?",
+"trung": ""
+},
+"PB-BB-02-4-2": {
+"vai": "Anna",
+"cau": "No! I'm four!",
+"trung": ""
+},
+"PB-BB-02-5-1": {
+"vai": "Bông",
+"cau": "What's your name?",
+"trung": "PB-RD-02-1-1"
+},
+"PB-BB-02-5-2": {
+"vai": "Vũ",
+"cau": "I'm Vũ.",
+"trung": ""
+},
+"PB-BB-02-6-1": {
+"vai": "Bông",
+"cau": "How old are you? Three?",
+"trung": ""
+},
+"PB-BB-02-6-2": {
+"vai": "Vũ",
+"cau": "No! I'm five!",
+"trung": ""
+},
+"PB-RD-05-6-1": {
+"vai": "Puppy",
+"cau": "I'm sleepy.",
+"trung": ""
+},
+"PB-RD-05-7-1": {
+"vai": "Bông",
+"cau": "Smile, Puppy!",
+"trung": ""
+},
+"PB-RD-05-8-1": {
+"vai": "Puppy",
+"cau": "I'm happy!",
+"trung": ""
+},
+"PB-RD-05-8-2": {
+"vai": "cô Hươu",
+"cau": "I'm happy, too!",
+"trung": ""
+},
+"PB-BB-05-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Are You Sad?",
+"trung": ""
+},
+"PB-BB-05-1-1": {
+"vai": "Bông",
+"cau": "Are you happy, Leo?",
+"trung": ""
+},
+"PB-BB-05-1-2": {
+"vai": "Leo",
+"cau": "Yes! I'm happy.",
+"trung": ""
+},
+"PB-BB-05-2-1": {
+"vai": "Bông",
+"cau": "Are you sad, Anna?",
+"trung": ""
+},
+"PB-BB-05-2-2": {
+"vai": "Anna",
+"cau": "No! I'm angry!",
+"trung": ""
+},
+"PB-BB-05-3-1": {
+"vai": "Bông",
+"cau": "Are you angry, Vũ?",
+"trung": ""
+},
+"PB-BB-05-3-2": {
+"vai": "Vũ",
+"cau": "No! I'm hungry!",
+"trung": ""
+},
+"PB-BB-05-4-1": {
+"vai": "Bông",
+"cau": "Are you hungry, grandpa?",
+"trung": ""
+},
+"PB-BB-05-4-2": {
+"vai": "ông",
+"cau": "No! I'm sleepy.",
+"trung": ""
+},
+"PB-BB-05-5-1": {
+"vai": "Bông",
+"cau": "Are you sad, Puppy?",
+"trung": ""
+},
+"PB-BB-05-5-2": {
+"vai": "Puppy",
+"cau": "Woof!",
+"trung": "PB-BB-01-5-3"
+},
+"PB-BB-05-6-1": {
+"vai": "Leo",
+"cau": "Are you tired, Bông?",
+"trung": ""
+},
+"PB-BB-05-6-2": {
+"vai": "Bông",
+"cau": "Yes! I'm tired.",
+"trung": ""
+},
+"PB-BB-05-7-1": {
+"vai": "đồng thanh",
+"cau": "Smile, Bông!",
+"trung": ""
+},
+"PB-BB-05-8-1": {
+"vai": "Bông",
+"cau": "I'm happy!",
+"trung": ""
+},
+"PB-RD-06-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Look, Look, Look!",
+"trung": ""
+},
+"PB-RD-06-1-1": {
+"vai": "Bông",
+"cau": "What's this?",
+"trung": ""
+},
+"PB-RD-06-2-1": {
+"vai": "Leo",
+"cau": "It's a pencil!",
+"trung": ""
+},
+"PB-RD-06-3-1": {
+"vai": "Bông",
+"cau": "What's this?",
+"trung": "PB-RD-06-1-1"
+},
+"PB-RD-06-4-1": {
+"vai": "Leo",
+"cau": "It's a book!",
+"trung": ""
+},
+"PB-RD-06-5-1": {
+"vai": "Bông",
+"cau": "What's this?",
+"trung": "PB-RD-06-1-1"
+},
+"PB-RD-06-5-2": {
+"vai": "Leo",
+"cau": "A ruler?",
+"trung": ""
+},
+"PB-RD-06-6-1": {
+"vai": "Bông",
+"cau": "No! It's a bag!",
+"trung": ""
+},
+"PB-RD-06-7-1": {
+"vai": "Bông",
+"cau": "What's this?",
+"trung": "PB-RD-06-1-1"
+},
+"PB-RD-06-8-1": {
+"vai": "Leo",
+"cau": "It's Puppy's nose!",
+"trung": ""
+},
+"PB-BB-08-6-2": {
+"vai": "Leo",
+"cau": "Yes! It's a cat!",
+"trung": ""
+},
+"PB-BB-08-7-1": {
+"vai": "Anna",
+"cau": "Is it a dog?",
+"trung": "PB-BB-08-4-1"
+},
+"PB-BB-08-7-2": {
+"vai": "Leo",
+"cau": "No! It's a...",
+"trung": ""
+},
+"PB-BB-08-8-1": {
+"vai": "đồng thanh",
+"cau": "It's a frog! Jump!",
+"trung": ""
+},
+"PB-RD-09-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Banana, Please!",
+"trung": ""
+},
+"PB-RD-09-1-1": {
+"vai": "Bông",
+"cau": "Banana, please!",
+"trung": ""
+},
+"PB-RD-09-2-1": {
+"vai": "Bông",
+"cau": "Apple, please!",
+"trung": ""
+},
+"PB-RD-09-3-1": {
+"vai": "Bông",
+"cau": "Milk, please!",
+"trung": ""
+},
+"PB-RD-09-3-2": {
+"vai": "bà",
+"cau": "Here!",
+"trung": ""
+},
+"PB-RD-09-4-1": {
+"vai": "Bông",
+"cau": "Egg, please?",
+"trung": ""
+},
+"PB-RD-09-5-1": {
+"vai": "bà",
+"cau": "No! No egg!",
+"trung": ""
+},
+"PB-RD-09-6-1": {
+"vai": "Bông",
+"cau": "Juice, please!",
+"trung": ""
+},
+"PB-RD-09-6-2": {
+"vai": "bà",
+"cau": "Yes!",
+"trung": ""
+},
+"PB-RD-09-7-1": {
+"vai": "Puppy",
+"cau": "Water, please!",
+"trung": ""
+},
+"PB-RD-09-8-1": {
+"vai": "cô Hươu",
+"cau": "Whirr!",
+"trung": ""
+},
+"PB-RD-09-9-1": {
+"vai": "cô Hươu",
+"cau": "Splash!",
+"trung": ""
+},
+"PB-RD-09-9-2": {
+"vai": "bà",
+"cau": "Help!",
+"trung": ""
+},
+"PB-RD-09-10-1": {
+"vai": "đồng thanh",
+"cau": "Yum!",
+"trung": ""
+},
+"PB-BB-09-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Juice, Please!",
+"trung": ""
+},
+"PB-BB-09-1-1": {
+"vai": "Leo",
+"cau": "Apple, please!",
+"trung": ""
+},
+"PB-BB-09-1-2": {
+"vai": "Bông",
+"cau": "Here!",
+"trung": ""
+},
+"PB-BB-09-2-1": {
+"vai": "Anna",
+"cau": "Banana, please!",
+"trung": ""
+},
+"PB-BB-09-2-2": {
+"vai": "Bông",
+"cau": "Here!",
+"trung": "PB-BB-09-1-2"
+},
+"PB-BB-09-2-3": {
+"vai": "Anna",
+"cau": "No! Banana, please!",
+"trung": ""
+},
+"PB-BB-09-3-1": {
+"vai": "Vũ",
+"cau": "Milk, please!",
+"trung": ""
+},
+"PB-BB-09-3-2": {
+"vai": "Bông",
+"cau": "Here!",
+"trung": "PB-BB-09-1-2"
+},
+"PB-BB-09-3-3": {
+"vai": "Vũ",
+"cau": "Yes! Yum!",
+"trung": ""
+},
+"PB-BB-09-4-1": {
+"vai": "bà",
+"cau": "Juice, please!",
+"trung": ""
+},
+"PB-BB-09-4-2": {
+"vai": "Bông",
+"cau": "Here!",
+"trung": "PB-BB-09-1-2"
+},
+"PB-BB-06-bìa-1": {
+"vai": "cô Hươu",
+"cau": "What's This?",
+"trung": ""
+},
+"PB-BB-06-1-1": {
+"vai": "cô Hươu",
+"cau": "What's this?",
+"trung": ""
+},
+"PB-BB-06-1-2": {
+"vai": "Bông",
+"cau": "It's a book!",
+"trung": ""
+},
+"PB-BB-06-2-1": {
+"vai": "cô Hươu",
+"cau": "What's this?",
+"trung": "PB-BB-06-1-1"
+},
+"PB-BB-06-2-2": {
+"vai": "Anna",
+"cau": "It's a pen? No! It's a pencil!",
+"trung": ""
+},
+"PB-BB-06-3-1": {
+"vai": "cô Hươu",
+"cau": "What's this?",
+"trung": "PB-BB-06-1-1"
+},
+"PB-BB-06-3-2": {
+"vai": "Vũ",
+"cau": "It's a pencil? No! It's a ruler!",
+"trung": ""
+},
+"PB-BB-06-4-1": {
+"vai": "cô Hươu",
+"cau": "What's this?",
+"trung": "PB-BB-06-1-1"
+},
+"PB-BB-06-4-2": {
+"vai": "Bông",
+"cau": "It's a bag!",
+"trung": ""
+},
+"PB-BB-06-5-1": {
+"vai": "cô Hươu",
+"cau": "Stand up! Sit down! Come, Leo!",
+"trung": ""
+},
+"PB-BB-06-6-1": {
+"vai": "cô Hươu",
+"cau": "What's this?",
+"trung": "PB-BB-06-1-1"
+},
+"PB-BB-06-6-2": {
+"vai": "Leo",
+"cau": "It's a...?",
+"trung": ""
+},
+"PB-BB-06-7-1": {
+"vai": "Leo",
+"cau": "It's a hand!",
+"trung": ""
+},
+"PB-BB-06-8-1": {
+"vai": "Vũ",
+"cau": "Hello, Leo!",
+"trung": ""
+},
+"PB-RD-07-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Puppy and Grandpa",
+"trung": ""
+},
+"PB-RD-07-1-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": ""
+},
+"PB-RD-07-1-2": {
+"vai": "Bông",
+"cau": "On the bed!",
+"trung": ""
+},
+"PB-RD-07-2-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": "PB-RD-07-1-1"
+},
+"PB-RD-07-2-2": {
+"vai": "Bông",
+"cau": "On the chair!",
+"trung": ""
+},
+"PB-RD-07-3-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": "PB-RD-07-1-1"
+},
+"PB-RD-07-3-2": {
+"vai": "Bông",
+"cau": "On the table!",
+"trung": ""
+},
+"PB-RD-07-4-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": "PB-RD-07-1-1"
+},
+"PB-RD-07-4-2": {
+"vai": "Bông",
+"cau": "On the sofa!",
+"trung": ""
+},
+"PB-BB-02-7-1": {
+"vai": "Bông",
+"cau": "How old are you, teacher?",
+"trung": ""
+},
+"PB-BB-02-7-2": {
+"vai": "cô Hươu",
+"cau": "Shh!",
+"trung": ""
+},
+"PB-BB-02-8-1": {
+"vai": "cô Hươu",
+"cau": "I'm five!",
+"trung": ""
+},
+"PB-BB-02-8-2": {
+"vai": "đồng thanh",
+"cau": "No! Ha, ha!",
+"trung": ""
+},
+"PB-RD-03-bìa-1": {
+"vai": "cô Hươu",
+"cau": "This Is My Mommy!",
+"trung": ""
+},
+"PB-RD-03-1-1": {
+"vai": "cô Hươu",
+"cau": "This is my mommy.",
+"trung": ""
+},
+"PB-RD-03-2-1": {
+"vai": "cô Hươu",
+"cau": "This is my daddy.",
+"trung": ""
+},
+"PB-RD-03-3-1": {
+"vai": "cô Hươu",
+"cau": "This is my baby.",
+"trung": ""
+},
+"PB-RD-03-4-1": {
+"vai": "cô Hươu",
+"cau": "This is my brother.",
+"trung": ""
+},
+"PB-RD-03-5-1": {
+"vai": "cô Hươu",
+"cau": "This is my sister.",
+"trung": ""
+},
+"PB-RD-03-6-1": {
+"vai": "cô Hươu",
+"cau": "This is my grandma.",
+"trung": ""
+},
+"PB-RD-03-7-1": {
+"vai": "Bông",
+"cau": "This is my grandpa.",
+"trung": ""
+},
+"PB-RD-03-8-1": {
+"vai": "Bông",
+"cau": "This is my family!",
+"trung": ""
+},
+"PB-BB-03-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Is This Your Daddy?",
+"trung": ""
+},
+"PB-BB-03-1-1": {
+"vai": "Leo",
+"cau": "Is this your mommy?",
+"trung": ""
+},
+"PB-BB-03-1-2": {
+"vai": "Bông",
+"cau": "Yes! This is my mommy.",
+"trung": ""
+},
+"PB-BB-03-2-1": {
+"vai": "Leo",
+"cau": "Is this your daddy?",
+"trung": ""
+},
+"PB-BB-03-2-2": {
+"vai": "Bông",
+"cau": "No! This is my grandpa!",
+"trung": ""
+},
+"PB-BB-03-3-1": {
+"vai": "Leo",
+"cau": "Is this your daddy?",
+"trung": "PB-BB-03-2-1"
+},
+"PB-BB-03-3-2": {
+"vai": "Bông",
+"cau": "Yes! This is my daddy.",
+"trung": ""
+},
+"PB-BB-03-4-1": {
+"vai": "Leo",
+"cau": "Is this your sister?",
+"trung": ""
+},
+"PB-BB-03-4-2": {
+"vai": "Bông",
+"cau": "No! This is my brother!",
+"trung": ""
+},
+"PB-BB-03-5-1": {
+"vai": "Leo",
+"cau": "Is this your baby?",
+"trung": ""
+},
+"PB-BB-03-5-2": {
+"vai": "Bông",
+"cau": "Yes! This is my baby.",
+"trung": ""
+},
+"PB-BB-03-6-1": {
+"vai": "Leo",
+"cau": "Is this your grandma?",
+"trung": ""
+},
+"PB-BB-03-6-2": {
+"vai": "Bông",
+"cau": "Yes! This is my grandma.",
+"trung": ""
+},
+"PB-BB-03-7-1": {
+"vai": "Leo",
+"cau": "Is this your sister?",
+"trung": "PB-BB-03-4-1"
+},
+"PB-BB-03-7-2": {
+"vai": "Bông",
+"cau": "No! This is Puppy!",
+"trung": ""
+},
+"PB-BB-03-8-1": {
+"vai": "Bông",
+"cau": "This is my family! And me!",
+"trung": ""
+},
+"PB-RD-04-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Touch Your Nose!",
+"trung": ""
+},
+"PB-RD-04-1-1": {
+"vai": "cô Hươu",
+"cau": "Touch your head!",
+"trung": ""
+},
+"PB-RD-04-2-1": {
+"vai": "Leo",
+"cau": "Touch your eyes!",
+"trung": ""
+},
+"PB-RD-04-3-1": {
+"vai": "Vũ",
+"cau": "Touch your ears!",
+"trung": ""
+},
+"PB-RD-04-4-1": {
+"vai": "Bông",
+"cau": "Touch your nose!",
+"trung": ""
+},
+"PB-RD-04-5-1": {
+"vai": "Anna",
+"cau": "Touch your mouth!",
+"trung": ""
+},
+"PB-RD-04-6-1": {
+"vai": "cô Hươu",
+"cau": "Touch your hands!",
+"trung": ""
+},
+"PB-RD-04-7-1": {
+"vai": "cô Hươu",
+"cau": "Touch your feet! Jump!",
+"trung": ""
+},
+"PB-RD-04-8-1": {
+"vai": "Bông",
+"cau": "Baby, touch your feet!",
+"trung": ""
+},
+"PB-RD-04-8-2": {
+"vai": "đồng thanh",
+"cau": "Ha, ha!",
+"trung": ""
+},
+"PB-BB-04-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Touch Your Head, Puppy!",
+"trung": ""
+},
+"PB-BB-04-1-1": {
+"vai": "Leo",
+"cau": "Touch your head, Puppy!",
+"trung": ""
+},
+"PB-BB-04-1-2": {
+"vai": "Bông",
+"cau": "Yes! Head!",
+"trung": ""
+},
+"PB-BB-04-2-1": {
+"vai": "Leo",
+"cau": "Touch your nose!",
+"trung": ""
+},
+"PB-BB-04-2-2": {
+"vai": "Bông",
+"cau": "Yes! Nose!",
+"trung": ""
+},
+"PB-BB-04-3-1": {
+"vai": "Leo",
+"cau": "Touch your ears!",
+"trung": ""
+},
+"PB-BB-04-3-2": {
+"vai": "Bông",
+"cau": "Yes! Ears!",
+"trung": ""
+},
+"PB-BB-04-4-1": {
+"vai": "Leo",
+"cau": "Touch your hands!",
+"trung": ""
+},
+"PB-BB-04-4-2": {
+"vai": "Bông",
+"cau": "No! Feet!",
+"trung": ""
+},
+"PB-BB-04-5-1": {
+"vai": "Leo",
+"cau": "Touch your mouth!",
+"trung": ""
+},
+"PB-BB-04-5-2": {
+"vai": "Bông",
+"cau": "No! Leo's mouth! Ha, ha!",
+"trung": ""
+},
+"PB-BB-04-6-1": {
+"vai": "Leo",
+"cau": "Touch your eyes!",
+"trung": "PB-RD-04-2-1"
+},
+"PB-BB-04-6-2": {
+"vai": "Bông",
+"cau": "Yes! Eyes!",
+"trung": ""
+},
+"PB-BB-04-7-1": {
+"vai": "Leo",
+"cau": "Touch your feet!",
+"trung": ""
+},
+"PB-BB-04-7-2": {
+"vai": "Bông",
+"cau": "Yes! One, two, three, four!",
+"trung": ""
+},
+"PB-BB-04-8-1": {
+"vai": "Bông",
+"cau": "Touch your nose, Leo!",
+"trung": ""
+},
+"PB-RD-05-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Puppy's Ball",
+"trung": ""
+},
+"PB-RD-05-1-1": {
+"vai": "Puppy",
+"cau": "I'm happy.",
+"trung": ""
+},
+"PB-RD-05-2-1": {
+"vai": "Puppy",
+"cau": "I'm sad.",
+"trung": ""
+},
+"PB-RD-05-3-1": {
+"vai": "Puppy",
+"cau": "I'm angry!",
+"trung": ""
+},
+"PB-RD-05-4-1": {
+"vai": "Puppy",
+"cau": "Run, run! I'm tired.",
+"trung": ""
+},
+"PB-RD-05-5-1": {
+"vai": "Puppy",
+"cau": "I'm hungry.",
+"trung": ""
+},
+"PB-RD-07-5-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": "PB-RD-07-1-1"
+},
+"PB-RD-07-6-1": {
+"vai": "Bông",
+"cau": "Shh!",
+"trung": ""
+},
+"PB-RD-07-7-1": {
+"vai": "Bông",
+"cau": "On grandpa!",
+"trung": ""
+},
+"PB-RD-07-8-1": {
+"vai": "cô Hươu",
+"cau": "Zzz... Zzz...",
+"trung": ""
+},
+"PB-BB-07-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Where's Puppy?",
+"trung": ""
+},
+"PB-BB-07-1-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": "PB-RD-07-1-1"
+},
+"PB-BB-07-1-2": {
+"vai": "Bông",
+"cau": "On the bed!",
+"trung": "PB-RD-07-1-2"
+},
+"PB-BB-07-2-1": {
+"vai": "mẹ",
+"cau": "On the bed?",
+"trung": ""
+},
+"PB-BB-07-2-2": {
+"vai": "Bông",
+"cau": "No! On the sofa!",
+"trung": ""
+},
+"PB-BB-07-3-1": {
+"vai": "mẹ",
+"cau": "On the sofa?",
+"trung": ""
+},
+"PB-BB-07-3-2": {
+"vai": "Bông",
+"cau": "No! On the chair!",
+"trung": ""
+},
+"PB-BB-07-4-1": {
+"vai": "mẹ",
+"cau": "On the chair?",
+"trung": ""
+},
+"PB-BB-07-4-2": {
+"vai": "Bông",
+"cau": "Yes! On the chair! Run, Puppy!",
+"trung": ""
+},
+"PB-BB-07-5-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": "PB-RD-07-1-1"
+},
+"PB-BB-07-5-2": {
+"vai": "Bông",
+"cau": "At the door!",
+"trung": ""
+},
+"PB-BB-07-6-1": {
+"vai": "mẹ",
+"cau": "At the door?",
+"trung": ""
+},
+"PB-BB-07-6-2": {
+"vai": "Bông",
+"cau": "No! At the window!",
+"trung": ""
+},
+"PB-BB-07-7-1": {
+"vai": "mẹ",
+"cau": "Where's Puppy?",
+"trung": "PB-RD-07-1-1"
+},
+"PB-BB-07-7-2": {
+"vai": "Bông",
+"cau": "Come and look!",
+"trung": ""
+},
+"PB-BB-07-8-1": {
+"vai": "đồng thanh",
+"cau": "On the cake!",
+"trung": ""
+},
+"PB-RD-08-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Look! It's a Duck!",
+"trung": ""
+},
+"PB-RD-08-1-1": {
+"vai": "Bông",
+"cau": "Look! It's a duck.",
+"trung": ""
+},
+"PB-RD-08-2-1": {
+"vai": "Bông",
+"cau": "Look! A little foot. It's a bird.",
+"trung": ""
+},
+"PB-RD-08-3-1": {
+"vai": "Bông",
+"cau": "Look! It's a cat.",
+"trung": ""
+},
+"PB-RD-08-4-1": {
+"vai": "Bông",
+"cau": "Look! A big foot. It's a horse.",
+"trung": ""
+},
+"PB-RD-08-5-1": {
+"vai": "Bông",
+"cau": "Look! It's a frog.",
+"trung": ""
+},
+"PB-RD-08-6-1": {
+"vai": "Bông",
+"cau": "Look! It's a rabbit.",
+"trung": ""
+},
+"PB-RD-08-7-1": {
+"vai": "Bông",
+"cau": "Look!",
+"trung": "PB-RD-00-6-1"
+},
+"PB-RD-08-8-1": {
+"vai": "Bông",
+"cau": "It's Puppy!",
+"trung": ""
+},
+"PB-RD-08-8-2": {
+"vai": "mẹ",
+"cau": "Puppy, I'm angry!",
+"trung": ""
+},
+"PB-BB-08-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Is It a Rabbit?",
+"trung": ""
+},
+"PB-BB-08-1-1": {
+"vai": "Anna",
+"cau": "Is it a rabbit?",
+"trung": ""
+},
+"PB-BB-08-1-2": {
+"vai": "Leo",
+"cau": "Yes! It's a rabbit!",
+"trung": ""
+},
+"PB-BB-08-2-1": {
+"vai": "Anna",
+"cau": "Is it a cat?",
+"trung": ""
+},
+"PB-BB-08-2-2": {
+"vai": "Leo",
+"cau": "No! It's a duck!",
+"trung": ""
+},
+"PB-BB-08-3-1": {
+"vai": "Anna",
+"cau": "Is it a bird?",
+"trung": ""
+},
+"PB-BB-08-3-2": {
+"vai": "Leo",
+"cau": "Yes! It's a bird!",
+"trung": ""
+},
+"PB-BB-08-4-1": {
+"vai": "Anna",
+"cau": "Is it a dog?",
+"trung": ""
+},
+"PB-BB-08-4-2": {
+"vai": "Leo",
+"cau": "No! It's a fish!",
+"trung": ""
+},
+"PB-BB-08-5-1": {
+"vai": "Anna",
+"cau": "Is it a horse?",
+"trung": ""
+},
+"PB-BB-08-5-2": {
+"vai": "Leo",
+"cau": "Yes! It's a horse!",
+"trung": ""
+},
+"PB-BB-08-6-1": {
+"vai": "Anna",
+"cau": "Is it a cat?",
+"trung": "PB-BB-08-2-1"
+},
+"PB-BB-09-4-3": {
+"vai": "bà",
+"cau": "No! Juice, please!",
+"trung": ""
+},
+"PB-BB-09-5-1": {
+"vai": "ông",
+"cau": "Rice and egg, please!",
+"trung": ""
+},
+"PB-BB-09-5-2": {
+"vai": "Bông",
+"cau": "Here!",
+"trung": "PB-BB-09-1-2"
+},
+"PB-BB-09-5-3": {
+"vai": "ông",
+"cau": "Yum!",
+"trung": ""
+},
+"PB-BB-09-6-1": {
+"vai": "Bông",
+"cau": "Water, Puppy?",
+"trung": ""
+},
+"PB-BB-09-6-2": {
+"vai": "Puppy",
+"cau": "Woof!",
+"trung": "PB-BB-01-5-3"
+},
+"PB-BB-09-7-1": {
+"vai": "đồng thanh",
+"cau": "Cake for me, please!",
+"trung": ""
+},
+"PB-BB-09-8-1": {
+"vai": "Bông",
+"cau": "No cake! Puppy!",
+"trung": ""
+},
+"PB-RD-10-bìa-1": {
+"vai": "cô Hươu",
+"cau": "It's Cold, Puppy!",
+"trung": ""
+},
+"PB-RD-10-1-1": {
+"vai": "Bông",
+"cau": "It's sunny.",
+"trung": ""
+},
+"PB-RD-10-2-1": {
+"vai": "Bông",
+"cau": "It's hot!",
+"trung": ""
+},
+"PB-RD-10-3-1": {
+"vai": "Bông",
+"cau": "It's cloudy.",
+"trung": ""
+},
+"PB-RD-10-4-1": {
+"vai": "Bông",
+"cau": "It's windy!",
+"trung": ""
+},
+"PB-RD-10-5-1": {
+"vai": "Bông",
+"cau": "It's rainy! Go away!",
+"trung": ""
+},
+"PB-RD-10-6-1": {
+"vai": "Bông",
+"cau": "It's cold!",
+"trung": ""
+},
+"PB-RD-10-7-1": {
+"vai": "Bông",
+"cau": "It's cold! It's cold!",
+"trung": ""
+},
+"PB-RD-10-8-1": {
+"vai": "Bông",
+"cau": "It's sunny!",
+"trung": ""
+},
+"PB-RD-10-9-1": {
+"vai": "Bông",
+"cau": "It's hot!",
+"trung": "PB-RD-10-2-1"
+},
+"PB-RD-10-10-1": {
+"vai": "Bông",
+"cau": "Jump!",
+"trung": ""
+},
+"PB-RD-10-10-2": {
+"vai": "cô Hươu",
+"cau": "Splash!",
+"trung": "PB-RD-09-9-1"
+},
+"PB-BB-10-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Is It Sunny?",
+"trung": ""
+},
+"PB-BB-10-1-1": {
+"vai": "Leo",
+"cau": "Is it sunny?",
+"trung": ""
+},
+"PB-BB-10-1-2": {
+"vai": "Bông",
+"cau": "Yes! It's sunny!",
+"trung": ""
+},
+"PB-BB-10-2-1": {
+"vai": "Leo",
+"cau": "Is it hot?",
+"trung": ""
+},
+"PB-BB-10-2-2": {
+"vai": "Bông",
+"cau": "Yes! It's hot!",
+"trung": ""
+},
+"PB-BB-10-3-1": {
+"vai": "Leo",
+"cau": "Is it rainy?",
+"trung": ""
+},
+"PB-BB-10-3-2": {
+"vai": "Bông",
+"cau": "No! It's cloudy.",
+"trung": ""
+},
+"PB-BB-10-4-1": {
+"vai": "Leo",
+"cau": "Is it cold?",
+"trung": ""
+},
+"PB-BB-10-4-2": {
+"vai": "Bông",
+"cau": "No! It's windy!",
+"trung": ""
+},
+"PB-BB-10-5-1": {
+"vai": "Leo",
+"cau": "Is it windy?",
+"trung": ""
+},
+"PB-BB-10-5-2": {
+"vai": "Bông",
+"cau": "No! It's rainy! Go away!",
+"trung": ""
+},
+"PB-BB-10-6-1": {
+"vai": "Leo",
+"cau": "Is it cold?",
+"trung": "PB-BB-10-4-1"
+},
+"PB-BB-10-6-2": {
+"vai": "Bông",
+"cau": "Yes! It's cold! Help!",
+"trung": ""
+},
+"PB-BB-10-7-1": {
+"vai": "Leo",
+"cau": "Is it sunny?",
+"trung": "PB-BB-10-1-1"
+},
+"PB-BB-10-7-2": {
+"vai": "Bông",
+"cau": "Yes!",
+"trung": ""
+},
+"PB-BB-10-8-1": {
+"vai": "Bông",
+"cau": "It's rainy!",
+"trung": ""
+},
+"PB-RD-11-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Puppy's Colours",
+"trung": ""
+},
+"PB-RD-11-1-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": ""
+},
+"PB-RD-11-1-2": {
+"vai": "Bông",
+"cau": "It's red.",
+"trung": ""
+},
+"PB-RD-11-2-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-RD-11-2-2": {
+"vai": "Bông",
+"cau": "It's yellow.",
+"trung": ""
+},
+"PB-RD-11-3-1": {
+"vai": "Bông",
+"cau": "Red and yellow...",
+"trung": ""
+},
+"PB-RD-11-4-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-RD-11-4-2": {
+"vai": "Bông",
+"cau": "It's orange!",
+"trung": ""
+},
+"PB-RD-11-5-1": {
+"vai": "Bông",
+"cau": "Blue and yellow...",
+"trung": ""
+},
+"PB-RD-11-6-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-RD-11-6-2": {
+"vai": "Bông",
+"cau": "It's green!",
+"trung": ""
+},
+"PB-RD-11-7-1": {
+"vai": "Bông",
+"cau": "Red and white...",
+"trung": ""
+},
+"PB-RD-11-8-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-RD-11-8-2": {
+"vai": "Bông",
+"cau": "It's pink!",
+"trung": ""
+},
+"PB-RD-11-9-1": {
+"vai": "Bông",
+"cau": "I see Puppy! What colour is Puppy?",
+"trung": ""
+},
+"PB-RD-11-10-1": {
+"vai": "mẹ",
+"cau": "Red, yellow, green, pink! Bath, Puppy!",
+"trung": ""
+},
+"PB-BB-11-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Red and Red!",
+"trung": ""
+},
+"PB-BB-11-1-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-BB-11-1-2": {
+"vai": "Bông",
+"cau": "It's red!",
+"trung": ""
+},
+"PB-BB-11-2-1": {
+"vai": "mẹ",
+"cau": "Red?",
+"trung": ""
+},
+"PB-BB-11-2-2": {
+"vai": "Bông",
+"cau": "Yes! Red and red!",
+"trung": ""
+},
+"PB-BB-11-3-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-BB-11-3-2": {
+"vai": "Bông",
+"cau": "It's blue!",
+"trung": ""
+},
+"PB-BB-11-4-1": {
+"vai": "mẹ",
+"cau": "Blue?",
+"trung": ""
+},
+"PB-BB-11-4-2": {
+"vai": "Bông",
+"cau": "No! It's green!",
+"trung": ""
+},
+"PB-BB-11-5-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-BB-11-5-2": {
+"vai": "Bông",
+"cau": "It's pink!",
+"trung": "PB-RD-11-8-2"
+},
+"PB-BB-11-6-1": {
+"vai": "mẹ",
+"cau": "Pink?",
+"trung": ""
+},
+"PB-BB-11-6-2": {
+"vai": "Bông",
+"cau": "No! It's orange!",
+"trung": ""
+},
+"PB-BB-11-7-1": {
+"vai": "mẹ",
+"cau": "What colour is it?",
+"trung": "PB-RD-11-1-1"
+},
+"PB-BB-11-7-2": {
+"vai": "Bông",
+"cau": "It's white!",
+"trung": ""
+},
+"PB-BB-11-8-1": {
+"vai": "Bông",
+"cau": "White? Look! Puppy!",
+"trung": ""
+},
+"PB-RD-12-bìa-1": {
+"vai": "cô Hươu",
+"cau": "Fifteen Balls?",
+"trung": ""
+},
+"PB-RD-12-1-1": {
+"vai": "Leo",
+"cau": "How many balls?",
+"trung": ""
+},
+"PB-RD-12-1-2": {
+"vai": "Bông",
+"cau": "Eleven balls!",
+"trung": ""
+},
+"PB-RD-12-2-1": {
+"vai": "Leo",
+"cau": "How many balls?",
+"trung": "PB-RD-12-1-1"
+},
+"PB-RD-12-2-2": {
+"vai": "Bông",
+"cau": "Twelve balls!",
+"trung": ""
+},
+"PB-RD-12-3-1": {
+"vai": "Leo",
+"cau": "How many balls?",
+"trung": "PB-RD-12-1-1"
+},
+"PB-RD-12-3-2": {
+"vai": "Bông",
+"cau": "Thirteen balls!",
+"trung": ""
+},
+"PB-RD-12-4-1": {
+"vai": "Leo",
+"cau": "How many balls?",
+"trung": "PB-RD-12-1-1"
+},
+"PB-RD-12-4-2": {
+"vai": "Bông",
+"cau": "Fourteen balls!",
+"trung": ""
+},
+"PB-RD-12-5-1": {
+"vai": "Bông",
+"cau": "Look! Toys, toys, toys! Play, Puppy!",
+"trung": ""
+},
+"PB-RD-12-6-1": {
+"vai": "Leo",
+"cau": "How many balls?",
+"trung": "PB-RD-12-1-1"
+},
+"PB-RD-12-6-2": {
+"vai": "Bông",
+"cau": "Fifteen balls!",
+"trung": ""
+},
+"PB-RD-12-7-1": {
+"vai": "Leo",
+"cau": "Fifteen balls?",
+"trung": ""
+},
+"PB-RD-12-8-1": {
+"vai": "Bông",
+"cau": "No! It's an apple!",
+"trung": ""
+},
+"PB-RD-12-9-1": {
+"vai": "Leo",
+"cau": "How many balls?",
+"trung": "PB-RD-12-1-1"
+},
+"PB-RD-12-9-2": {
+"vai": "Bông",
+"cau": "I see fourteen balls!",
+"trung": ""
+},
+"PB-RD-12-10-1": {
+"vai": "đồng thanh",
+"cau": "Yum!",
+"trung": "PB-RD-09-10-1"
+},
+"PB-BB-12-bìa-1": {
+"vai": "cô Hươu",
+"cau": "How Many Toys?",
+"trung": ""
+},
+"PB-BB-12-1-1": {
+"vai": "Leo",
+"cau": "How many toys?",
+"trung": ""
+},
+"PB-BB-12-1-2": {
+"vai": "đồng thanh",
+"cau": "Fifteen!",
+"trung": ""
+},
+"PB-BB-12-2-1": {
+"vai": "Leo",
+"cau": "How many toys? Fourteen?",
+"trung": ""
+},
+"PB-BB-12-2-2": {
+"vai": "Bông",
+"cau": "Yes! Fourteen!",
+"trung": ""
+},
+"PB-BB-12-3-1": {
+"vai": "Leo",
+"cau": "How many toys? Thirteen?",
+"trung": ""
+},
+"PB-BB-12-3-2": {
+"vai": "Bông",
+"cau": "No! Twelve!",
+"trung": ""
+},
+"PB-BB-12-4-1": {
+"vai": "Leo",
+"cau": "How many toys? Eleven?",
+"trung": ""
+},
+"PB-BB-12-4-2": {
+"vai": "Bông",
+"cau": "No! Ten!",
+"trung": ""
+},
+"PB-BB-12-5-1": {
+"vai": "Leo",
+"cau": "Play, Puppy! How many balls?",
+"trung": ""
+},
+"PB-BB-12-5-2": {
+"vai": "Bông",
+"cau": "One ball!",
+"trung": ""
+},
+"PB-BB-12-6-1": {
+"vai": "Leo",
+"cau": "How many balls?",
+"trung": "PB-RD-12-1-1"
+},
+"PB-BB-12-6-2": {
+"vai": "Bông",
+"cau": "So many balls! Big balls, little balls!",
+"trung": ""
+},
+"PB-BB-12-7-1": {
+"vai": "Leo",
+"cau": "How many toys?",
+"trung": "PB-BB-12-1-1"
+},
+"PB-BB-12-8-1": {
+"vai": "đồng thanh",
+"cau": "No toys! Ha, ha!",
+"trung": ""
+}
+}

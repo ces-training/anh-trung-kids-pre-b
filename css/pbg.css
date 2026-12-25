@@ -74,6 +74,7 @@ details.pbg-det > summary { cursor: pointer; font-size: .85rem; color: var(--pb-
 .pbg-ln .who { flex: none; font: 800 .72rem var(--pb-body); letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: var(--pb-grey-soft); color: var(--pb-muted); text-transform: none; }
 .pbg-ln .who.bong { background: #ffe3e0; color: #a3262b; } .pbg-ln .who.leo { background: #fde7b0; color: #7a5200; }
 .pbg-ln .who.huou { background: #cdeccf; color: #1e6b3c; } .pbg-ln .who.anna, .pbg-ln .who.vu { background: #e6d6f7; color: #5a2f8f; }
+.pbg-ln .who.puppy { background: #d9ecfb; color: #1c5d96; } .pbg-ln .who.me2, .pbg-ln .who.ong, .pbg-ln .who.ba, .pbg-ln .who.all { background: #fff0c2; color: #6b4e00; } .pbg-ln .who.ke { background: none; font-size: 1.1rem; padding: 0 2px; }
 .pbg-ln.now { background: color-mix(in srgb, var(--pb-accent) 12%, transparent); }
 .pbg-ln.hid { visibility: hidden; }
 .pbg-letter { font: 700 4.4rem/1 var(--pb-head); color: var(--pb-accent); text-align: center; }
