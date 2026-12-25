@@ -37,7 +37,7 @@
     /* bảng độ giống nhau của các tranh cảnh (không bắt buộc: thiếu thì tranh nhiễu chọn ngẫu nhiên như cũ) */
     try { await loadScript(R + 'data/sim.js?v=2412b'); } catch (e) { /* bỏ qua */ }
     /* ai nói câu nào, tệp giọng đúng người, tranh đúng và tranh nhiễu (sinh bởi cong-cu/vai-va-tranh/dung.js) */
-    try { await loadScript(R + 'data/vai.js?v=2512b'); PB.apVai(); } catch (e) { /* thiếu bảng thì chạy như cũ */ }
+    try { await loadScript(R + 'data/vai.js?v=2512c'); PB.apVai(); } catch (e) { /* thiếu bảng thì chạy như cũ */ }
     /* giọng Cô Hươu tiếng Việt và lời giới thiệu bài: thiếu file này thì web vẫn chạy, câu Việt dùng giọng máy */
     try { await loadScript(R + 'data/vi.js?v=2412'); PB.viAudio = (window.PBD.vi && window.PBD.vi.lines) || null; PB.gtb = (window.PBD.vi && window.PBD.vi.gtb) || {}; }
     catch (e) { PB.viAudio = null; PB.gtb = {}; }

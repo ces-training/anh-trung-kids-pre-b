@@ -25,8 +25,8 @@ def sach(a, nang, SR=24000):
     h = min(int(.03 * SR), len(a)); a[-h:] *= np.linspace(1, 0, h); return np.r_[a, np.zeros(int(.04 * SR), np.float32)], cat is not None
 def ghi(a, ra):
     os.makedirs(os.path.dirname(ra), exist_ok=True); W = ['ffmpeg', '-v', 'info', '-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', '-']
-    t = subprocess.run(W + ['-af', 'apad=pad_dur=3,ebur128=peak=sample', '-f', 'null', '-'], input=a.astype('<f4').tobytes(), capture_output=True).stderr.decode(); I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', t)[-1]); g = -16.5 - I; dinh = 20 * np.log10(abs(a).max() + 1e-9); g = min(g, -1.5 - dinh)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + W[3:] + ['-af', f'volume={g:.2f}dB', '-b:a', '128k', ra], input=a.astype('<f4').tobytes(), check=True); return round(I + g, 1)
+    t = subprocess.run(W + ['-af', 'apad=pad_dur=3,ebur128=peak=sample', '-f', 'null', '-'], input=a.astype('<f4').tobytes(), capture_output=True).stderr.decode(); I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', t)[-1]); g = -16.5 - I; dinh = 20 * np.log10(abs(a).max() + 1e-9)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + W[3:] + ['-af', f'volume={g:.2f}dB,alimiter=limit=0.84:level=disabled:attack=2:release=40', '-b:a', '128k', ra], input=a.astype('<f4').tobytes(), check=True); return round(I + g, 1)
 if __name__ == '__main__':
     kt = sum(len(x['cau']) for x in DS); print(len(DS), 'câu,', kt, 'ký tự; theo sổ chi cũ ≈ 0,0033 USD mỗi câu →', round(len(DS) * .0033, 3), 'USD mỗi lượt')
     if '--thu' not in sys.argv:
