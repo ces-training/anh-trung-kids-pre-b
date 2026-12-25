@@ -337,9 +337,47 @@ const FC_KHAC = [
   ['Seedling', 'A4 ngang 2 mặt · Unit 7–12 (162 trang)', '1rxdciGNJm1MWbv1FdpSU_exXmV-3dP3u'],
   ['Seedling', 'A5 dọc, xếp theo buổi (338 trang)', '1JIdMN-XUpQt5ddfGJkAEzCsqE4STFI-D']
 ];
+/* Phiếu chơi trên lớp Pre B (25/12/2026): 30 gói PDF A4, mỗi buổi một file (bìa, trang hướng dẫn cho cô, phiếu của bé chỉ tiếng Anh, trang đáp án).
+   Nằm trong Drive của chị Duyên: «1. PreB» › «Phiếu chơi trên lớp – Pre B»; ai có link chỉ xem. Bản CHỜ GIÁO VIÊN DUYỆT: chưa in thử, cô dạy buổi nào thì dùng thử buổi đó và báo chị.
+   Dựng lại bằng bộ khuôn trong Project (claude/Khuon_PhieuLop_PreB_2512_*.py). Mỗi dòng: [buổi, unit, id file Drive, số phiếu, tên các phiếu]. */
+const PH_FOLDER = 'https://drive.google.com/drive/folders/1MZ16iHWNdlWZI2eZIPW9HwGRayo87Kcg';
+const PH_PREB = [
+  [1, 'Tuần mở đầu', '1ksux4xjheLlIluOrEx1SW6Kp6Ky6qQ7u', 3, 'Bingo tranh, Nghe và khoanh, Lật cặp'],
+  [2, 'Tuần mở đầu', '1OjkRelH2Aw95O4p9IoIVc8hmJo6qrbmH', 3, 'Tìm và khoanh, Nghe và khoanh, Nghe và tô'],
+  [3, 'Unit 1', '1F3sqVRruhZ7lm_emxF0vb0XgMiIf2YSy', 5, 'Tìm và khoanh, Bingo tranh, Bong bóng Anna–Leo, Dải chỉ và nói, Lật cặp'],
+  [4, 'Unit 1', '1a_tib4xyOl1OS5YI3HMTrxNlvrXJ7jgh', 5, 'Con nào mất, Nghe và khoanh, Dải truyện, Dải chỉ và nói, Nghe và tô'],
+  [5, 'Unit 2', '1XYh5JPP7nLz1g1r-M7cFst1CzfW5PlsX', 5, 'Tìm và khoanh, Bingo tranh, Bong bóng Anna–Leo, Nghe tiếng, đánh số, Lật cặp'],
+  [6, 'Unit 2', '1voXhvqC3EkItMsnCp9vUMQuZNJNLkLJj', 5, 'Nghe và khoanh, Nghe và tô, Dải truyện, Dải chỉ và nói, Phỏng vấn nhau'],
+  [7, 'Unit 3', '11HmntckdrBnjOb-5z7nVrR9DOSO_0obp', 5, 'Tìm và khoanh, Bingo tranh, My Talk, Câu có tranh, Lật cặp'],
+  [8, 'Unit 3', '1YieSY4krHeafm67q4IDNPg8AjwqLFF9O', 5, 'Con nào mất, Nghe và khoanh, Dải chỉ và nói, Thang câu, Nghe và tô'],
+  [9, 'Unit 4', '1KEJJeixKmtas2yPQyOykSaojrWGNy2XM', 5, 'Tìm và khoanh, Đọc lệnh và làm, Bong bóng Anna–Leo, Nghe tiếng, đánh số, Phỏng vấn nhau'],
+  [10, 'Unit 4', '1MOupSi9c944NG7JVg6I4AkqO6uGG0koY', 5, 'Nối câu với tranh, Bingo tranh, Dải truyện, Câu có tranh, Lật cặp'],
+  [11, 'Unit 5', '1g3ELiO-C0BRHCjPoxzxBuiIMDUP_Idtq', 5, 'Con nào mất, Nghe và khoanh, My Talk, Tìm điểm khác, Nghe và tô'],
+  [12, 'Unit 5', '10C2hNiS-sKZOkLBjot1b8NiItarQ6K3s', 5, 'Tìm và khoanh, Bingo tranh, Dải chỉ và nói, Nghe tiếng, đánh số, Phỏng vấn nhau'],
+  [13, 'Unit 6', '1x_G_A8ZB84NrmZ5FjB79AjfG8GWTKl1Z', 5, 'Nghe và khoanh, Nghe và tô, Bong bóng Anna–Leo, Xếp thẻ thành câu, Cái mũ ma thuật'],
+  [14, 'Unit 6', '1H0WwHHjEquTdeuPQ4StdVqfOT2xvdqaG', 5, 'Tìm và khoanh, Đọc lệnh và làm, Dải chỉ và nói, Nối câu với tranh, Phỏng vấn nhau'],
+  [15, 'Ôn tập R1', '1YlFQCVKi2VxHzc1NPFVf8LVCTKLdoBo-', 4, 'Tìm và khoanh, Nghe và khoanh, Dải truyện, Lật cặp'],
+  [16, 'Ôn tập R1', '1Ds5pnLmto_E5XsKn-SByMnJsgKyZ5YIt', 4, 'Câu có tranh, Nghe và tô, Dải chỉ và nói, Cái mũ ma thuật'],
+  [17, 'Unit 7', '13ZQBN_PLeJczxXV9gzfMUs1OLmLJoeD9', 5, 'Nghe và khoanh, Đọc lệnh và làm, My Talk, Tìm điểm khác, Peek and Ask'],
+  [18, 'Unit 7', '1Lh9zLjxKqkOE29QvoQGp91tPM8szeQSC', 5, 'Con nào mất, Bingo tranh, Dải truyện, Nối câu với tranh, Tìm bạn cùng con vật'],
+  [19, 'Unit 8', '1By5tP2486h-XBsWnlP11aYvHtduNWawl', 5, 'Tìm và khoanh, Nghe và tô, Bong bóng Anna–Leo, Nghe tiếng, đánh số, Cái mũ ma thuật'],
+  [20, 'Unit 8', '1WROcC7ao1pcSYvwJN4tKVe7dQiMjKFkA', 5, 'Nghe và khoanh, Đọc lệnh và làm, Magic Show, Thang câu, Phỏng vấn nhau'],
+  [21, 'Unit 9', '1jABX1u_a76Jdi-Orar8Brkgyf6DgRV7z', 5, 'Tìm và khoanh, Bingo tranh, Dải chỉ và nói, Xếp thẻ thành câu, Lật cặp'],
+  [22, 'Unit 9', '1Fnle8CUpPxRhPP_jGDJB3QRiR81c1V3F', 5, 'Nối câu với tranh, Nghe và tô, Dải truyện, Nghe tiếng, đánh số, Peek and Ask'],
+  [23, 'Unit 10', '1WKZLhzZYZ9wix7beljkThwcjpvbYY3YA', 5, 'Con nào mất, Đọc lệnh và làm, My Talk, Tìm điểm khác, Cái mũ ma thuật'],
+  [24, 'Unit 10', '1CP78v4AniYv6QVU30XcYJ8PAxE-ZqbJa', 5, 'Tìm và khoanh, Nghe và khoanh, Dải chỉ và nói, Thang câu, Tìm bạn cùng con vật'],
+  [25, 'Unit 11', '1N2ECVbURPwrC97Q1kAaq3RlLaxVeYkIM', 5, 'Lật cặp, Nghe và tô, Dải truyện, Nối câu với tranh, Phỏng vấn nhau'],
+  [26, 'Unit 11', '1uXdjFfThju5C73hwRIWYT0VjTHbPr_hv', 5, 'Con nào mất, Nghe và khoanh, Dải chỉ và nói, Nghe tiếng, đánh số, Nghe và tô'],
+  [27, 'Unit 12', '1d3ykbO-PMBIq6kif-IiM-bthfXPGfd2S', 5, 'Nối câu với tranh, Bingo tranh, Bong bóng Anna–Leo, Thang câu, Peek and Ask'],
+  [28, 'Unit 12', '19D_p3PKW2E626FcFItw1Oy88UO_J2Ls5', 5, 'Câu có tranh, Đọc lệnh và làm, My Talk, Xếp thẻ thành câu, Phỏng vấn nhau'],
+  [29, 'Ôn tập R2', '1vfkkJ_cALNi6SIdFgDbvn6sP7yIwO0SL', 4, 'Bingo tranh, Nghe và khoanh, Magic Show, Bong bóng Anna–Leo'],
+  [30, 'Ôn tập R2', '1AhFAlrv4pe4Umm-XWnkfOE9jIat-dYaN', 3, 'Lật cặp, Dải chỉ và nói, Phỏng vấn nhau']
+];
 function builtIn() {
   const w = WEB(), g = [], A = (nhom, ten, href, gc) => g.push({ nhom, ten, url: href, ghi_chu: gc || '' });
   A('Dạy trên lớp', 'Web dạy trên lớp Pre B (30 buổi, màn chiếu)', LOPWEB, 'Chọn tuần ở thanh đầu trang; mỗi tuần 2 buổi 60 phút, có đồng hồ buổi và khối');
+  A('Phiếu chơi trên lớp Pre B (chờ duyệt)', 'Mở cả thư mục phiếu chơi trên lớp Pre B trên Drive', PH_FOLDER, 'Chờ cô duyệt dần khi dạy: mỗi file là một buổi (30 file). Trong file có bìa, trang hướng dẫn cách chạy trò chơi cho cô, phiếu A4 của bé (chỉ tiếng Anh) và trang đáp án. Chưa in thử: dạy buổi nào thì mở file buổi đó, thấy chỗ nào cần sửa thì báo chị Duyên');
+  PH_PREB.forEach(f => A('Phiếu chơi trên lớp Pre B (chờ duyệt)', 'Buổi ' + f[0] + ' · ' + f[1] + ' · ' + f[3] + ' phiếu', FC_VIEW(f[2]), 'Chờ duyệt · ' + f[4]));
   A('Flashcard Pre B', 'Mở cả thư mục flashcard Pre B trên Drive', FC_FOLDER, 'Mỗi file một unit, A4 ngang. Mỗi thẻ 2 trang: trang lẻ là tranh, trang chẵn là từ tiếng Anh thật to. In 2 mặt, chọn lật theo cạnh ngắn (Flip on short edge)');
   FC_PREB.forEach(f => A('Flashcard Pre B', f[0] + ' · ' + f[1] + ' thẻ', FC_VIEW(f[2]), f[3]));
   FC_KHAC.forEach(f => A('Flashcard Little Seed · Seedling', f[0] + ' · ' + f[1], FC_VIEW(f[2]), 'Flashcard lớp offline ' + f[0] + ' (tệp PDF để in)'));
@@ -350,7 +388,7 @@ function builtIn() {
 function vTn() {
   const own = (S.d.tn || []), all = builtIn().concat(own.map(t => Object.assign({ own: 1 }, t)));
   const groups = []; all.forEach(r => { let g = groups.find(x => x.n === r.nhom); if (!g) groups.push(g = { n: r.nhom, l: [] }); g.l.push(r); });
-  const order = ['Quản lý lớp', 'Dạy trên lớp', 'Flashcard Pre B', 'Flashcard Little Seed · Seedling', 'Web của con'], gs = groups.sort((a, b) => { const x = order.indexOf(a.n), y = order.indexOf(b.n); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
+  const order = ['Quản lý lớp', 'Dạy trên lớp', 'Phiếu chơi trên lớp Pre B (chờ duyệt)', 'Flashcard Pre B', 'Flashcard Little Seed · Seedling', 'Web của con'], gs = groups.sort((a, b) => { const x = order.indexOf(a.n), y = order.indexOf(b.n); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
   const names = [...new Set(own.map(t => t.nhom).concat(['Quản lý lớp', 'Tài liệu khoá học', 'Bài hát & video', 'Phụ huynh']))];
   const ed = S.tnEdit, e = ed && ed !== 'new' ? own.find(t => t.id === ed) || {} : {};
   const form = ed ? `<div class="card"><h2>${ed === 'new' ? 'Thêm link' : 'Sửa link'}</h2>
